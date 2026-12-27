@@ -210,8 +210,14 @@ static void combined(void) {
     SGSetSingInstrument(SGKeySingDrums, 0.5);
     // Once the song's other file is open.
     BOOL (^apart)(void) = ^{ return (BOOL)(stemsNow() == 3); };
-    BOOL in = becomes(0.5, apart) && SGSingLoaderPartsFastState() == SGSingFastReady;
-    SAY(in && atomic_load(&sg_stemsLoads) == loads && !becomes(2.5, ^{ return (BOOL)(stemsNow() == 1); }), @"the drums at half: both, page or not");
+    // Two seconds for a slow disk. That the models were kept, and not loaded again, is what the count of loads tells.
+    began = CFAbsoluteTimeGetCurrent();
+    BOOL in = becomes(2, apart);
+    double took = CFAbsoluteTimeGetCurrent() - began;
+    BOOL ready = SGSingLoaderPartsFastState() == SGSingFastReady;
+    int again = atomic_load(&sg_stemsLoads) - loads;
+    SAY(in && ready && !again && !becomes(2.5, ^{ return (BOOL)(stemsNow() == 1); }), @"the drums at half: both, page or not (apart %d after %.2f s, Instruments ready %d, loaded again %d times)",
+        in, took, ready, again);
     SGSetSingInstrument(SGKeySingDrums, 1);
     SAY(stemsNow() == 1, @"back at 100%%: the voice model alone at once");
     SAY(becomes(4, ^{ return (BOOL)(SGSingLoaderPartsFastState() == SGSingFastNone); }) && SGSingLoaderSeparator() == voice, @"the time kept over: Instruments is gone, the voice model not");

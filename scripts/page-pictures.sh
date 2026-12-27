@@ -42,7 +42,9 @@ if [ -n "$file" ]; then cp "$file" "$OUT/share-file.png"; else echo "share: no p
 # A small copy of each in the log, for who can read that and no artifact.
 for picture in "$OUT"/*.png; do
     sips -Z 900 -s format jpeg -s formatOptions 45 "$picture" --out "$OUT/small.jpg" > /dev/null
+    echo "::group::$(basename "$picture")"
     echo "picture $(basename "$picture" .png) $(base64 -i "$OUT/small.jpg" | tr -d '\n')"
+    echo "::endgroup::"
 done
 rm -f "$OUT/small.jpg"
 exit $failed

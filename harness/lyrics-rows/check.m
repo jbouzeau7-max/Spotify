@@ -5,6 +5,9 @@
 
 #define CHECK(cond, ...) do { if (!(cond)) { fprintf(stderr, "FAILED line %d: ", __LINE__); fprintf(stderr, __VA_ARGS__); fputc('\n', stderr); exit(1); } } while (0)
 
+// In place of the system's (build.sh): the words' letters are checked, which Reduce Motion leaves out.
+BOOL SGHarnessReduceMotion(void) { return NO; }
+
 // Pieces between spaces; "+" runs on from the piece before.
 static SGKaraokeLine *line(NSString *text) {
     SGKaraokeLine *line = [SGKaraokeLine new];

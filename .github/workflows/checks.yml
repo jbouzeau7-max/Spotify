@@ -115,9 +115,21 @@ jobs:
           path: theos
           submodules: recursive
 
+      # The lossless harnesses make their songs with it.
+      - name: Install ffmpeg
+        run: brew install ffmpeg
+
       - name: Harnesses run
         run: ./scripts/check-harnesses.sh
 
       - name: Simulator harnesses build
         if: ${{ !cancelled() }}
         run: ./scripts/check-harnesses.sh --apps
+
+      - name: The whole log of each that failed
+        if: ${{ failure() }}
+        run: |
+          for log in out/harness-failed/*.log; do
+              [ -f "$log" ] || continue
+              echo "::group::$log"; cat "$log"; echo "::endgroup::"
+          done

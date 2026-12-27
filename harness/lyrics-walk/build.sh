@@ -2,6 +2,7 @@
 # build.sh: builds check.m against this checkout's walk and pick (LyricsSources.m, LyricsPick.m) as a Mac
 # Catalyst binary and runs it, so no simulator and no network is needed. SGLyricsSecond shortens the walk's waits.
 # settings.m is a second one, for the Lyrics page's row of the joined sources.
+# alone: its sources answer some hundredths of a second apart
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 SRC=$(cd "$HERE/../../tweak/Sources" && pwd)

@@ -27,8 +27,12 @@ static void expect(BOOL ok, NSString *what, UIFont *font) {
 // Whether `font` is what `design` of the system's font comes to: a font of the listener's own has no designs and stays itself.
 static BOOL follows(UIFont *font, UIFontDescriptorSystemDesign design) {
     if (SGAppFontChosen() >= SGAppFontCustom) return [font.familyName isEqualToString:[UIFont systemFontOfSize:12].familyName];
-    UIFontDescriptor *system = [[UIFont systemFontOfSize:12].fontDescriptor fontDescriptorWithDesign:design];
-    return font && [font.familyName isEqualToString:[UIFont fontWithDescriptor:system size:12].familyName];
+    // Nor has a built in one on every system: it stays itself there too, as the styles leave it.
+    UIFont *plain = [UIFont systemFontOfSize:12];
+    UIFontDescriptor *system = [plain.fontDescriptor fontDescriptorWithDesign:design];
+    NSString *family = (system ? [UIFont fontWithDescriptor:system size:12] : plain).familyName;
+    if (font && ![font.familyName isEqualToString:family]) printf("  %s, not %s:\n", font.familyName.UTF8String, family.UTF8String);
+    return font && [font.familyName isEqualToString:family];
 }
 
 static UILabel *largest(UIView *view) {

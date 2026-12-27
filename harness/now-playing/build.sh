@@ -2,6 +2,7 @@
 # Builds the now playing check for the Mac, as a Mac Catalyst tool: the two hooks of the now playing setter
 # through Logos as the tweak builds them, Karaoke's timing, and main.m. Runs it with lock screen lyrics off,
 # on, and on with Artist in the title.
+# alone: its lines have to be up within a second
 set -e
 # SRC may point at another checkout of tweak/Sources (an older commit, to see a bug before its fix).
 SRC=${SRC:-$(cd "$(dirname "$0")/../../tweak/Sources" && pwd)}

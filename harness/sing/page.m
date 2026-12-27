@@ -85,6 +85,12 @@ static CMAuthorizationStatus allowed(id self, SEL _cmd) { return CMAuthorization
 static App *sg_app;
 static id application(id self, SEL _cmd) { return sg_app; }
 
+// The two settings that keep the lights off, whatever this Mac has them at (GitHub's reduces motion). settings.sh names
+// UIKit's function after this one.
+static BOOL sg_reducesMotion, sg_savesPower;
+BOOL SGHarnessReducesMotion(void) { return sg_reducesMotion; }
+static BOOL savesPower(id self, SEL _cmd) { return sg_savesPower; }
+
 // Redesigned/Pages/ModPageBar.x's, which no page here has.
 void SGDressPageBar(UIViewController *page) {}
 void SGUndressPageBar(UIViewController *page) {}
@@ -158,6 +164,7 @@ int main(void) {
         SGPrefsChanged();
         method_setImplementation(class_getClassMethod(UIApplication.class, @selector(sharedApplication)), (IMP)application);
         method_setImplementation(class_getClassMethod(CMHeadphoneMotionManager.class, @selector(authorizationStatus)), (IMP)allowed);
+        method_setImplementation(class_getInstanceMethod(object_getClass(NSProcessInfo.processInfo), @selector(isLowPowerModeEnabled)), (IMP)savesPower);
         sg_listening = [NSMutableDictionary dictionary];
         sg_headQueue = dispatch_queue_create("head", DISPATCH_QUEUE_SERIAL);
         sg_song = [Player new];
@@ -197,6 +204,15 @@ int main(void) {
         play(YES);
         pass(1);
         SAY([page valueForKey:@"readings"] != nil, @"playing again: read again");
+        sg_reducesMotion = YES;
+        [page refresh];
+        SAY(![page valueForKey:@"readings"], @"Reduce Motion on: not read");
+        sg_reducesMotion = NO, sg_savesPower = YES;
+        [page refresh];
+        SAY(![page valueForKey:@"readings"], @"nor in Low Power Mode");
+        sg_savesPower = NO;
+        [page refresh];
+        SAY([page valueForKey:@"readings"] != nil, @"both off: read again");
         show(page, NO);
         pass(1.5);
         SAY(!separates() && ![page valueForKey:@"readings"], @"the page closed with nothing moved: the model rests, nothing is read");

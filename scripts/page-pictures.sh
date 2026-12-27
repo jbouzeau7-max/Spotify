@@ -39,4 +39,10 @@ picture this-day-empty 10 $stats erase young select=2.1 dump
 picture share 16 $stats erase history select=0.2 dump share
 file=$(find "$(xcrun simctl get_app_container "$phone" $stats data)" -name Vitrine.png | head -1)
 if [ -n "$file" ]; then cp "$file" "$OUT/share-file.png"; else echo "share: no picture was drawn"; failed=1; fi
+# A small copy of each in the log, for who can read that and no artifact.
+for picture in "$OUT"/*.png; do
+    sips -Z 900 -s format jpeg -s formatOptions 45 "$picture" --out "$OUT/small.jpg" > /dev/null
+    echo "picture $(basename "$picture" .png) $(base64 -i "$OUT/small.jpg" | tr -d '\n')"
+done
+rm -f "$OUT/small.jpg"
 exit $failed

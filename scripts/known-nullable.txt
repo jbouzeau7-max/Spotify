@@ -22,7 +22,6 @@
 1 tweak/Sources/Native/LocalFiles/LocalCover.x
 3 tweak/Sources/Native/Navbar/Navbar.x
 4 tweak/Sources/Native/Navbar/NavbarSettings.m
-1 tweak/Sources/Native/Player/PlayerDownload.x
 2 tweak/Sources/Native/Player/PlayerGestures.x
 2 tweak/Sources/Redesigned/Album/AlbumCover.m
 1 tweak/Sources/Redesigned/Album/AlbumField.x
@@ -82,8 +81,6 @@
 5 tweak/Sources/Settings/SGModPage.m
 2 tweak/Sources/Settings/SGPictureCell.m
 1 tweak/Sources/Settings/SGRestartBar.m
-2 tweak/Sources/Shared/AdBlock/HomePreviews.m
-2 tweak/Sources/Shared/AdBlock/Premium.m
 1 tweak/Sources/Shared/AnimatedArtwork/LockScreenAddonLyrics.x
 4 tweak/Sources/Shared/AnimatedArtwork/LockScreenMotion.x
 1 tweak/Sources/Shared/AnimatedArtwork/MotionSources.m
@@ -134,7 +131,6 @@
 1 tweak/Sources/Shared/Navigation/StartPageSettings.m
 1 tweak/Sources/Shared/PinOrder/PinOrder.x
 2 tweak/Sources/Shared/PinOrder/SGPinOrder.m
-2 tweak/Sources/Shared/Pixie/OfflineLyrics.x
 2 tweak/Sources/Shared/Player/DJQueuePlayback.inc
 6 tweak/Sources/Shared/Player/DJQueueState.inc
 1 tweak/Sources/Shared/Player/EpisodeOffer.x

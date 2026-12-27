@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the spotifyglass tweak and injects it (plus FLEX) into a decrypted Spotify IPA.
 #
-#   scripts/pipeline.sh <decrypted.ipa> [-o out.ipa] [--no-flex] [--install] [--name N] [--icon P.png] [--keep-watch] [--pixie] [--clover [--shaders pack.zip]] [--eevee-icons] [--safari-links]
+#   scripts/pipeline.sh <decrypted.ipa> [-o out.ipa] [--no-flex] [--install] [--name N] [--icon P.png] [--keep-watch] [--clover [--shaders pack.zip]] [--eevee-icons] [--safari-links]
 #   (or: make build / make install)
 #
 # --keep-watch keeps Spotify's Apple Watch app, untested. Only its arm64 build is decrypted in an IPA dumped on an
@@ -35,7 +35,7 @@ FLEX_DEB="$ROOT/vendor/com.hopeless.autoflex_0.0.1_iphoneos-arm.deb"
 BUNDLE_ID="${BUNDLE_ID:-}"
 mkdir -p "$ROOT/out"
 
-IN="" OUT="" WITH_FLEX=1 INSTALL=0 NAME="" ICON="" KEEP_WATCH="" PIXIE=0 CLOVER=0 SHADERS="" EEVEE_ICONS="" SAFARI_LINKS=0
+IN="" OUT="" WITH_FLEX=1 INSTALL=0 NAME="" ICON="" KEEP_WATCH="" CLOVER=0 SHADERS="" EEVEE_ICONS="" SAFARI_LINKS=0
 while [ $# -gt 0 ]; do
   case "$1" in
     -o) OUT="$2"; shift 2 ;;
@@ -43,7 +43,6 @@ while [ $# -gt 0 ]; do
     --icon) ICON="$2"; shift 2 ;;
     --no-flex) WITH_FLEX=0; shift ;;
     --install) INSTALL=1; shift ;;
-    --pixie) PIXIE=1; shift ;;
     --clover) CLOVER=1; shift ;;
     --shaders) SHADERS="$2"; shift 2 ;;
     --eevee-icons) EEVEE_ICONS="$ROOT/out/.eevee-icons"; shift ;;
@@ -102,29 +101,8 @@ echo "==> Vitrine $MOD_VERSION on Spotify $SPOTIFY_VERSION -> $OUT"
 # The IPA is patched in several steps under a hidden name, so a failed step leaves none for make quick to pick up.
 FINAL="$OUT"
 OUT="$(dirname "$FINAL")/.partial-$(basename "$FINAL")"
-if [ "$PIXIE" = 1 ]; then
-  # Checked before the long build; the injected IPA keeps this executable's UUID, so the build reuses the profile.
-  PIXIE_TOOLS="$ROOT/vendor/vitrine-pixie/NativeDownloads/tools"
-  PIXIE_PROFILE="$ROOT/out/.pixie-target.json"
-  PIXIE_GENERIC=0
-  # A Spotify build with no target profile can still get Pixie 1.5: its patches are found by code shape, and
-  # only export and the profile's diagnostics need a profile. That is used only when select_target.py says no
-  # profile exists (exit 3, not a crash). Each patch checks its own shape and skips with a warning when it is not found.
-  PIXIE_STATUS=0
-  PIXIE_REASON="$(python3 "$PIXIE_TOOLS/select_target.py" "$IN" --profile-out "$PIXIE_PROFILE" 2>&1 >/dev/null)" || PIXIE_STATUS=$?
-  if [ "$PIXIE_STATUS" != 0 ]; then
-    rm -f "$PIXIE_PROFILE"
-    if [ "$PIXIE_STATUS" != 3 ]; then
-      printf '%s\n' "$PIXIE_REASON" >&2
-      echo "Pixie target selection failed for Spotify $SPOTIFY_VERSION" >&2; exit 1
-    fi
-    PIXIE_GENERIC=1
-    echo "==> no Pixie target profile for Spotify $SPOTIFY_VERSION; Pixie will be built by code shape, without export"
-  fi
-fi
-
 if [ "$CLOVER" = 1 ]; then
-  # Also before the long build: Rust may be missing, or a declaration Clover uses may have changed.
+  # Before the long build: Rust may be missing, or a declaration Clover uses may have changed.
   echo "==> building Clover"
   CLOVER_DYLIB="$ROOT/out/Shaders.dylib"
   "$ROOT/vendor/clover/build.sh" "$CLOVER_DYLIB"
@@ -157,7 +135,6 @@ echo "    $TWEAK_DEB"
 
 FILES=("$TWEAK_DEB")
 [ "$WITH_FLEX" = 1 ] && FILES+=("$FLEX_DEB")
-[ "$PIXIE" = 0 ] || "$ROOT/scripts/check-pixie.py" "$ROOT/tweak/.theos/obj/spotifyglass.dylib"
 if [ "$CLOVER" = 1 ]; then
   "$ROOT/scripts/check-clover.py" "$ROOT/tweak/.theos/obj/spotifyglass.dylib"
   FILES+=("$CLOVER_DYLIB")
@@ -293,24 +270,6 @@ if [ -n "${EXT_DIR:-}" ]; then
   "$ROOT/scripts/merge-appintents.py" "$OUT" "$APP_DIR" "$EXT_DIR/app/Metadata.appintents"
 fi
 
-if [ "$PIXIE" = 1 ]; then
-  echo "==> applying Pixie to Spotify $SPOTIFY_VERSION"
-  PIXIE_OUT="$(mktemp "${OUT}.pixie.XXXXXXXX")"
-  rm -f "$PIXIE_OUT"
-  if [ "$PIXIE_GENERIC" = 1 ]; then
-    PIXIE_BUILD=(python3 "$PIXIE_TOOLS/build_vitrine_9190.py" "$OUT" --generic --output "$PIXIE_OUT")
-  else
-    PIXIE_BUILD=(env PIXIE_TARGET_PROFILE="$PIXIE_PROFILE" python3 "$PIXIE_TOOLS/build_vitrine_9190.py" "$OUT" --output "$PIXIE_OUT")
-  fi
-  if ! "${PIXIE_BUILD[@]}"; then
-    # The IPA without Pixie would carry the name asked for one with it.
-    rm -f "$PIXIE_OUT" "$OUT" "$PIXIE_PROFILE"
-    echo "Pixie could not be applied; no IPA was written" >&2
-    exit 1
-  fi
-  mv -f "$PIXIE_OUT" "$OUT"
-  rm -f "$PIXIE_PROFILE"
-fi
 mv -f "$OUT" "$FINAL"
 OUT="$FINAL"
 echo "==> done: $OUT"

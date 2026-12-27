@@ -7,10 +7,6 @@ on:
         description: "Direct link to a decrypted Spotify IPA"
         required: true
         type: string
-      pixie:
-        description: "Build in Pixie, the download manager (see docs/pixie.md)"
-        default: false
-        type: boolean
       clover:
         description: "Build in Clover, shader effects for the player and lyrics (see docs/clover.md)"
         default: false
@@ -100,12 +96,11 @@ jobs:
         run: rustup target add aarch64-apple-ios
 
       - env:
-          PIXIE: ${{ inputs.pixie && '1' || '0' }}
           CLOVER: ${{ inputs.clover && '1' || '0' }}
           SHADERS: ${{ inputs.shader_pack_url != '' && format('{0}/shaders.zip', runner.temp) || '' }}
           EEVEE_ICONS: ${{ inputs.eevee_icons && '1' || '0' }}
           SAFARI_LINKS: ${{ inputs.safari_links && '1' || '0' }}
-        run: make release PIXIE="$PIXIE" CLOVER="$CLOVER" SHADERS="$SHADERS" EEVEE_ICONS="$EEVEE_ICONS" SAFARI_LINKS="$SAFARI_LINKS"
+        run: make release CLOVER="$CLOVER" SHADERS="$SHADERS" EEVEE_ICONS="$EEVEE_ICONS" SAFARI_LINKS="$SAFARI_LINKS"
 
       - uses: actions/upload-artifact@v5
         if: inputs.upload_method != 'filebin'

@@ -4,7 +4,7 @@
 1 addons/haptics/LockClipView.m
 1 addons/haptics/LockCover.x
 1 tweak/Sources/App/About/AboutSettings.m
-2 tweak/Sources/App/About/Backup.m
+1 tweak/Sources/App/About/Backup.m
 1 tweak/Sources/App/About/Signing.m
 1 tweak/Sources/App/About/Update.m
 1 tweak/Sources/App/About/UpdatePage.m

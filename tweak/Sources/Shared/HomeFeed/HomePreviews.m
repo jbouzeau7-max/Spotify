@@ -33,7 +33,8 @@ void SGHomeCheckSavedFeeds(void) {
     BOOL without = hidesPreviews();
     if (SGHidden(SGKeyHomeSavedWithout) == without) return;
     NSURL *caches = [NSFileManager.defaultManager URLsForDirectory:NSCachesDirectory inDomains:NSUserDomainMask].firstObject;
-    BOOL gone = [NSFileManager.defaultManager removeItemAtURL:[caches URLByAppendingPathComponent:@"home-response-cache"] error:NULL];
+    NSURL *saved = [caches URLByAppendingPathComponent:@"home-response-cache"];
+    BOOL gone = saved && [NSFileManager.defaultManager removeItemAtURL:saved error:NULL];
     SGSetEnabled(SGKeyHomeSavedWithout, without);
     SGLog(@"home: previews %@ now, saved feeds %@", without ? @"hidden" : @"kept", gone ? @"dropped" : @"not there");
 }
@@ -42,7 +43,8 @@ BOOL SGHomeHidesFeedSection(NSData *section) {
     for (SGPBField *field in SGPBParse(section)) {
         if (field.wire != 2 || (field.number != kPreview && field.number != kMusicPreview)) continue;
         // The DJ's card has a switch of its own.
-        return [field.payload rangeOfData:[@"37i9dQZF1EYkqdzj48dyYq" dataUsingEncoding:NSUTF8StringEncoding]
+        static const char dj[] = "37i9dQZF1EYkqdzj48dyYq";
+        return [field.payload rangeOfData:[NSData dataWithBytes:dj length:sizeof dj - 1]
                                   options:0 range:NSMakeRange(0, field.payload.length)].location == NSNotFound;
     }
     return NO;

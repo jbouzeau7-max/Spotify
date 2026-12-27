@@ -417,11 +417,11 @@ static NSString *pitchText(float pitch) {
                                 : [NSString stringWithFormat:pitch > 0 ? SGL(@"%.0f semitones up") : SGL(@"%.0f semitones down"), fabsf(pitch)];
 
     BOOL loops = SGLoopOffered();
-    NSString *part = SGLoopTimes(), *next = SGLoopNextTitle();
-    _loopName.text = part ?: SGL(@"Repeat a part");
+    NSString *part = SGLoopTimes() ?: SGL(@"Repeat a part"), *next = SGLoopNextTitle();
+    _loopName.text = part;
     _loop.enabled = loops;
     _loop.alpha = _loopName.alpha = loops ? 1 : 0.4;
-    if (![next isEqualToString:[_loop titleForState:UIControlStateNormal]]) {
+    if (![[_loop titleForState:UIControlStateNormal] isEqualToString:next]) {
         [UIView performWithoutAnimation:^{
             [self->_loop setTitle:next forState:UIControlStateNormal];
             [self->_loop layoutIfNeeded];

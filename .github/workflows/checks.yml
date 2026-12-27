@@ -9,6 +9,10 @@ on:
   push:
     branches: [main, 'claude/**']
   workflow_dispatch:
+    inputs:
+      only:
+        description: 'share: the share sheet alone'
+        default: ''
 
 # A pull request from a branch of this repository has had each commit checked as it was pushed: only one from a fork runs
 # again. The same commit used to run up to three times at once, and GitHub gives up on a job that finds no Mac in 15 minutes.
@@ -22,7 +26,7 @@ concurrency:
 
 jobs:
   checks:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    if: inputs.only == '' && github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
       # With the commit before, which check-change.py compares with.
@@ -38,7 +42,7 @@ jobs:
   # binary, which is not here, so an empty one is written: it compiles every user of the table, and only the All flags
   # page would show nothing.
   build:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    if: inputs.only == '' && github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: macos-26-intel
     env:
       THEOS: ${{ github.workspace }}/theos
@@ -101,7 +105,7 @@ jobs:
   # Every harness, beside the build so neither waits for the other. This Mac has an Apple chip, as most harnesses are
   # arm64 programs: they run here, and one that fails fails the job. The simulator apps are only built.
   harnesses:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    if: inputs.only == '' && github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: macos-26
     timeout-minutes: 60
     env:
@@ -164,4 +168,33 @@ jobs:
           for report in ~/Library/Logs/DiagnosticReports/*.ips; do
               [ -f "$report" ] || continue
               echo "::group::$report"; python3 scripts/crash-report.py "$report"; echo "::endgroup::"
+          done
+
+  # While the share sheet is looked into: how wide it opens, in a few ways.
+  share:
+    if: inputs.only == 'share'
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
+        with:
+          xcode-version: latest-stable
+      - name: The share sheet, in a few ways
+        run: |
+          ./harness/share-sheet/build-sim.sh
+          phone=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          print(max((r, d["name"], d["udid"]) for r, ds in json.load(sys.stdin)["devices"].items() if "iOS" in r for d in ds if d["name"].startswith("iPhone") and d["name"].endswith("Pro"))[2])')
+          xcrun simctl bootstatus "$phone" -b > /dev/null
+          xcrun simctl install "$phone" harness/share-sheet/build/sim/ShareSheetHarness.app
+          for kind in mod plain style traits source window late plain mod; do
+              echo "::group::$kind"
+              xcrun simctl launch --terminate-running-process --stderr="$PWD/$kind.log" "$phone" com.vitrine.sharesheetharness $kind > /dev/null
+              sleep 15
+              xcrun simctl io "$phone" screenshot "$kind.png" > /dev/null 2>&1
+              grep -a '\[harness\]' "$kind.log" | sed 's/.*\[harness\]//' || tail -5 "$kind.log"
+              sips -Z 700 -s format jpeg -s formatOptions 40 "$kind.png" --out small.jpg > /dev/null
+              echo "picture $kind $(base64 -i small.jpg | tr -d '\n')"
+              echo "::endgroup::"
           done

@@ -5,7 +5,6 @@
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
 #import "Core/SGCore.h"
-#import "Shared/AdBlock/AdBlock.h"
 #import "Shared/AlbumQueue/AlbumQueue.h"
 #import "Shared/ListeningStats/ListeningStats.h"
 #import "Shared/ListeningStats/SGPlayLog.h"
@@ -105,9 +104,6 @@ int main(int argc, char **argv) {
     @autoreleasepool {
         NSString *what = @(argv[1]);
         if (![what hasPrefix:@"after"]) {
-            SGAdBlockSawOne(@"Requests");   // written at once, and the next ones not for 30 s
-            SGAdBlockCountOne(@"Popups");
-            SGAdBlockCountOne(@"Popups");
             plays(1, 199);
             plays(2, 0);
             sg_skipped = 100;
@@ -128,7 +124,6 @@ int main(int argc, char **argv) {
             CHECK(sg_store.count == 1 && sg_store[SGKeyStock], "a reset leaves nothing but its mark in the settings");
         } else {
             CHECK([place[@"track"] isEqualToString:@"spotify:track:2"] && [place[@"seconds"] doubleValue] >= 99, "the album's place is where it was left");
-            CHECK(SGAdBlockCount(@"Popups") == 2, "what was stopped since the last write is counted");
         }
     }
     return 0;

@@ -6,7 +6,6 @@ song of an album in it, lets it restart, and reads in a second process what is o
 
 - the song that played is in Listening stats (`ListeningStats.x`), also after a reset of all settings;
 - the album's place is where it was left (`GoBack.x`);
-- what Ad block stopped since its counts were last written is counted (`AdBlock.m`);
 - a reset leaves nothing in the settings but its mark, though the same files save just before it.
 
 Vitrine DJ, Privacy's counts and the parts of a song that Karaoke keeps save at the same notification and are not built here.

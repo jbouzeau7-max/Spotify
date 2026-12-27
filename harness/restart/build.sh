@@ -14,7 +14,7 @@ xcrun clang -target arm64-apple-ios17.0-macabi -isysroot "$SDK" -iframework "$SD
     -fobjc-arc -g -O1 -Wall -Werror -Wno-incomplete-implementation -DSG_DRIVER=1 -include "$HERE/clock.h" \
     -I"$SRC" -I"$SRC/Shared/ListeningStats" -I"$SRC/Shared/Player" $CFLAGS \
     "$HERE/main.m" "$OUT"/gen/*.m "$SRC/Core/SGPrefs.m" "$SRC/Core/SGFlagForce.m" "$SRC/Shared/ListeningStats/SGPlayLog.m" "$SRC/Shared/ListeningStats/SGOtherPlays.m" \
-    "$SRC/Shared/SpotifyMetadata/SGExtendedMetadata.m" "$SRC/Core/Protobuf.m" "$SRC/Shared/AdBlock/AdBlock.m" \
+    "$SRC/Shared/SpotifyMetadata/SGExtendedMetadata.m" "$SRC/Core/Protobuf.m" \
     "$SRC/Shared/Player/SGFollowing.m" "$SRC/Shared/Player/SGPlace.m" -framework UIKit -framework QuartzCore -framework Foundation -o "$OUT/restart-check"
 for what in restart reset; do
     mkdir "$OUT/$what"

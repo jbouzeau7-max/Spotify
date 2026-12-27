@@ -195,8 +195,6 @@ int main(void) {
         CHECK(SGImportFits(@"spotifyglass.redesign.player.menuRows.pages", @[@"track"], nil));
 
         // What this phone's saved lyrics were made under stays here; whether to save any is a choice, and travels.
-        CHECK(SGPrefsKeyIsInstallState(@"spotifyglass.pixieOfflineLyricsSources") && SGPrefsKeyIsInstallState(@"spotifyglass.pixieOfflineLyricsRefresh"));
-        CHECK(!SGPrefsKeyIsInstallState(@"spotifyglass.pixieOfflineLyrics"));
 
         // A name joined to a folder stays in it.
         NSString *edits = @"spotifyglass.localFiles.edits", *links = @"spotifyglass.localFiles.lrcLinks", *fonts = @"spotifyglass.font.files";

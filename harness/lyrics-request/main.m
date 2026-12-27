@@ -188,8 +188,6 @@ NSString *SGLyricsTranslationLanguage(void) { return nil; }
 void SGLyricsSyncSavedTranslationOnce(NSString *track, NSArray<SGKaraokeLine *> *lines) {}
 void SGMusixmatchTranslations(NSString *track, NSString *language, void (^done)(NSDictionary<NSString *, NSString *> *byLine)) {}
 NSArray<SGKaraokeLine *> *SGMusixmatchTranslatedLines(NSArray<SGKaraokeLine *> *lines, NSDictionary<NSString *, NSString *> *byLine) { return nil; }
-BOOL SGPixieOfflineLyricsOn(void) { return NO; }
-BOOL SGPixieSavedLines(NSString *track, void (^done)(NSArray<SGKaraokeLine *> *lines, NSString *provider)) { return NO; }
 BOOL SGSingOn(void) { return NO; }
 double SGSingHeldLead(void) { return 0; }
 double SGSingLeadOf(SPTPlayerState *state) { return 0; }

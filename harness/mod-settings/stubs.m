@@ -28,7 +28,7 @@ static UIViewController *blank(NSString *title) {
 }
 
 #define PAGE(name) UIViewController *name(void) { return blank(@#name); }
-PAGE(SGAboutPage) PAGE(SGAdsSettingsPage) PAGE(SGAllFlagsPage) PAGE(SGArtistBlockSettingsPage) PAGE(SGDSPSettingsPage) PAGE(SGAutoMixSettingsPage)
+PAGE(SGAboutPage) PAGE(SGPrivacySettingsPage) PAGE(SGAllFlagsPage) PAGE(SGArtistBlockSettingsPage) PAGE(SGDSPSettingsPage) PAGE(SGAutoMixSettingsPage)
 PAGE(SGGesturesSettingsPage) PAGE(SGHeadGesturesSettingsPage) PAGE(SGHomeSettingsPage) PAGE(SGLabsPage)
 PAGE(SGListeningStatsPage) PAGE(SGLiveActivitySettingsPage) PAGE(SGLockScreenWidgetPage) PAGE(SGNavbarSettingsPage)
 PAGE(SGNowPlayingBarSettingsPage) PAGE(SGQueueSettingsPage) PAGE(SGRAlbumSettingsPage) PAGE(SGRArtistSettingsPage)
@@ -58,6 +58,7 @@ NSArray<SGModSection *> *SGNativePlayerScreenSections(NSArray<SGModRow *> *share
 NSArray<NSString *> *SGSleepTimerFadeNames(void) { return @[@"Off"]; }
 NSInteger SGSleepTimerFadeChoice(void) { return 0; }
 NSArray<NSDictionary *> *SGBlockedArtists(void) { return @[]; }
+void SGKeepDaysSettings(void) {}
 NSArray<NSDictionary *> *SGBlockedSongs(void) { return @[]; }
 
 // How often the values beside the chevrons were asked for (main.m's `ticks`).

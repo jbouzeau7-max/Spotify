@@ -26,4 +26,4 @@ With the sources having nothing and no request of Spotify's seen yet, it checks 
     THEOS=$HOME/theos ./build.sh
 
 `SRC=<checkout>/tweak/Sources` builds another checkout instead, to see a check fail before its fix. It does not cover
-the sources' own walk (`harness/lyrics-walk`), local files, or Pixie's saved lyrics.
+the sources' own walk (`harness/lyrics-walk`) or local files.

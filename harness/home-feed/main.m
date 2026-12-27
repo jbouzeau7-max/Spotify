@@ -1,10 +1,9 @@
 #import "Core/SGCore.h"
 #import "Core/SGUIMode.h"
-#import "Shared/AdBlock/AdBlock.h"
+#import "Shared/HomeFeed/HomeFeed.h"
 #import "Core/Protobuf.h"
 
 static BOOL redesigned = YES, previews = NO, nativeHides = NO;
-static NSUInteger counted;
 BOOL SGRedesignedUI(void) { return redesigned; }
 BOOL SGNativeUI(void) { return !redesigned; }
 BOOL SGHidden(NSString *key) {
@@ -13,7 +12,8 @@ BOOL SGHidden(NSString *key) {
 }
 void SGSetEnabled(NSString *key, BOOL on) { [NSUserDefaults.standardUserDefaults setBool:on forKey:key]; }
 void SGMigrateKey(NSString *from, NSString *to) {}
-void SGAdBlockAddCounts(NSString *label, NSUInteger seen, NSUInteger stopped) { counted += stopped; }
+// The flag of Search's videos is harness/launch's.
+void SGRegisterFlagForcer(BOOL beforeOverrides, id (^answer)(NSString *key), id (^live)(NSString *key)) {}
 
 static NSURL *at(NSString *path) { return [NSURL URLWithString:[@"https://spclient.example:443" stringByAppendingString:path]]; }
 
@@ -58,51 +58,27 @@ int main(void) {
         NSURL *home = at(@"/casita/v1/home/default?timezone=x");
         SGPBField *shortcuts = section(2, @"spotify:album:a"), *shelf = section(3, @"spotify:playlist:b");
         SGPBField *video = section(4, @"spotify:episode:c"), *playlist = section(6, @"spotify:playlist:d");
-        SGPBField *dj = section(6, @"spotify:playlist:37i9dQZF1EYkqdzj48dyYq"), *ad = section(3, @"spotify:ad:e");
+        SGPBField *dj = section(6, @"spotify:playlist:37i9dQZF1EYkqdzj48dyYq");
         NSData *mixed = feed(@[shortcuts, video, shelf, playlist, dj]);
-        same(@"both kinds of preview go, the rest and the DJ stay", SGStripFeed(home, mixed, NO), feed(@[shortcuts, shelf, dj]));
-        same(@"the other filters of Home too", SGStripFeed(at(@"/casita/v1/home/podcasts-chip"), mixed, NO), feed(@[shortcuts, shelf, dj]));
-        same(@"Music > Following is left alone", SGStripFeed(at(@"/casita/v1/home/music-following-chip?x=1"), mixed, NO), nil);
-        same(@"Search is left alone", SGStripFeed(at(@"/browsita/v1/browse"), mixed, NO), nil);
-        same(@"nothing to take out", SGStripFeed(home, feed(@[shortcuts, shelf]), NO), nil);
-        same(@"an ad stays with Hide ads off", SGStripFeed(home, feed(@[ad, video]), NO), feed(@[ad]));
-        same(@"no ad counted with Hide ads off", @(counted).stringValue.length == 1 && !counted ? mixed : nil, mixed);
-        same(@"ads and previews together", SGStripFeed(home, feed(@[shortcuts, ad, video]), YES), feed(@[shortcuts]));
-        same(@"a preview is not counted as an ad", counted == 1 ? mixed : nil, mixed);
-        same(@"bytes that are no feed", SGStripFeed(home, [@"{\"a\":1}" dataUsingEncoding:NSUTF8StringEncoding], NO), nil);
-        same(@"an empty reply", SGStripFeed(home, NSData.data, NO), nil);
-        // Titles name no ad; identifiers do. An item is its component's id, its URI and its title.
-        SGPBField *(^item)(NSString *, NSString *, NSString *) = ^(NSString *component, NSString *uri, NSString *title) {
-            return SGPBBytes(1, SGPBSerialize(@[SGPBBytes(1, SGPBSerialize(@[SGPBString(1, @"spotify:section:x")])),
-                SGPBBytes(3, SGPBSerialize(@[SGPBString(4, component), SGPBString(5, uri), SGPBString(6, title)]))]));
-        };
-        NSString *shelfCard = @"home-shelf-card-of-a-standard-size", *uri = @"spotify:album:4eLPsYPBmXABThSJ821sqY";
-        SGPBField *marquee = item(shelfCard, uri, @"Marquee Moon"), *offer = item(shelfCard, uri, @"Premium Offer Card");
-        SGPBField *longTitle = item(shelfCard, uri, @"Promoted to Heaven, Sponsored by the Devil");
-        same(@"an album named Marquee Moon stays", SGStripFeed(home, feed(@[marquee, shelf]), YES), nil);
-        same(@"a playlist named Premium Offer Card stays", SGStripFeed(home, feed(@[offer, shelf]), YES), nil);
-        same(@"a long title stays", SGStripFeed(home, feed(@[longTitle, shelf]), YES), nil);
-        same(@"an ad's component goes, whatever its title", SGStripFeed(home, feed(@[item(@"marquee-card", uri, @"New Music For You"), shelf]), YES), feed(@[shelf]));
-        same(@"a promotion's component goes", SGStripFeed(home, feed(@[item(@"premium-offer-card", uri, @"Go Further"), shelf]), YES), feed(@[shelf]));
-        // Tags 4 to 6 and lengths past 31 are printable bytes: this item's three strings make one run with spaces in it.
-        same(@"an ad's long id beside a long title goes", SGStripFeed(home, feed(@[item(@"home-sponsored-shelf-of-a-standard-size", uri,
-             @"New Music For You, Picked by Our Editors"), shelf]), YES), feed(@[shelf]));
-        same(@"a message Any names by type goes", SGStripFeed(home, feed(@[item(@"type.googleapis.com/spotify.home.MarqueeSection", uri, @"Hello There"), shelf]), YES),
-             feed(@[shelf]));
-        same(@"an ad's address inside other text goes", SGStripFeed(home, feed(@[item(shelfCard, uri, @"{\"to\": \"spotify:ad:1\"}"), shelf]), YES), feed(@[shelf]));
+        same(@"both kinds of preview go, the rest and the DJ stay", SGStripFeed(home, mixed), feed(@[shortcuts, shelf, dj]));
+        same(@"the other filters of Home too", SGStripFeed(at(@"/casita/v1/home/podcasts-chip"), mixed), feed(@[shortcuts, shelf, dj]));
+        same(@"Music > Following is left alone", SGStripFeed(at(@"/casita/v1/home/music-following-chip?x=1"), mixed), nil);
+        same(@"Search is left alone", SGStripFeed(at(@"/browsita/v1/browse"), mixed), nil);
+        same(@"nothing to take out", SGStripFeed(home, feed(@[shortcuts, shelf])), nil);
+        same(@"bytes that are no feed", SGStripFeed(home, [@"{\"a\":1}" dataUsingEncoding:NSUTF8StringEncoding]), nil);
+        same(@"an empty reply", SGStripFeed(home, NSData.data), nil);
         previews = YES;
-        same(@"previews switched on stay", SGStripFeed(home, mixed, NO), nil);
-        same(@"and ads still go", SGStripFeed(home, feed(@[video, ad]), YES), feed(@[video]));
+        same(@"previews switched on stay", SGStripFeed(home, mixed), nil);
         previews = NO;
         nativeHides = YES;
-        same(@"the native switch is not the redesign's", SGStripFeed(home, feed(@[shelf, video]), NO), feed(@[shelf]));
+        same(@"the native switch is not the redesign's", SGStripFeed(home, feed(@[shelf, video])), feed(@[shelf]));
         previews = YES;
-        same(@"nor hides there what the redesign keeps", SGStripFeed(home, mixed, NO), nil);
+        same(@"nor hides there what the redesign keeps", SGStripFeed(home, mixed), nil);
         redesigned = NO;
-        same(@"the native look takes them out with its switch on", SGStripFeed(home, mixed, NO), feed(@[shortcuts, shelf, dj]));
-        same(@"but not of Music > Following", SGStripFeed(at(@"/casita/v1/home/music-following-chip"), mixed, NO), nil);
+        same(@"the native look takes them out with its switch on", SGStripFeed(home, mixed), feed(@[shortcuts, shelf, dj]));
+        same(@"but not of Music > Following", SGStripFeed(at(@"/casita/v1/home/music-following-chip"), mixed), nil);
         previews = nativeHides = NO;
-        same(@"and keeps them with it off", SGStripFeed(home, mixed, NO), nil);
+        same(@"and keeps them with it off", SGStripFeed(home, mixed), nil);
         savedFeeds();
     }
     printf("%d failed\n", failed);

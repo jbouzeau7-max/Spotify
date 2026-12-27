@@ -56,6 +56,8 @@ void SGAddPlayerStateObserver(id<SGPlayerStateObserver> observer) {
 }
 
 SPTPlayerState *SGPlayerState(void) { return nil; }
+NSString *SGAccount(void) { return @"account"; }
+NSString *SGLDuration(NSTimeInterval seconds, NSCalendarUnit units) { return [NSString stringWithFormat:@"%ld days", (long)(seconds / 86400)]; }
 
 NSString *SGURIString(id uri) {
     return [uri isKindOfClass:NSURL.class] ? [uri absoluteString] : [uri isKindOfClass:NSString.class] ? uri : nil;

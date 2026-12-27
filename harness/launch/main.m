@@ -1,11 +1,11 @@
 // What the mod adds to every remote-config flag Spotify reads as it starts: Flags.x hands each read to
 // SGForcedFlagValue, which asks every forcer and the All flags override. Run on the Mac (Mac Catalyst,
 // so the tweak's UIKit headers compile) over the generated table of every flag Spotify 9.1.78 has,
-// with the forcers registered the way the tweak registers them: AdBlock.m's from its constructor, the
+// with the forcers registered the way the tweak registers them: HomeFeed.m's from its constructor, the
 // redesign's through SGRedesignForceFlags, and one standing in for LyricsSources.m's (a dispatch_once
 // and a nil, which is what it costs with the lyrics sources off).
 //
-// The stored switches are a typical install's: Hide ads and Hide upsells on, three overrides from the
+// The stored switch is Search's videos hidden, with three overrides from the
 // All flags page. Prints the cost of one pass over the table, the best of several, and checks that
 // every answer is the same with and without the mod's launch snapshot, so a faster answer is never a
 // different one.
@@ -13,9 +13,11 @@
 #import <mach/mach_time.h>
 #import "Core/SGFlagForce.h"
 #import "Core/SGPrefs.h"
-#import "Shared/AdBlock/AdBlock.h"
+#import "Shared/HomeFeed/HomeFeed.h"
 #import "Shared/Flags/Flags.h"
 #import "Redesigned/Kit/SGRedesign.h"
+
+static NSString *const kSearchVideos = @"ios-feature-search.video_carousel_section_enabled";
 
 static double now(void) {
     static mach_timebase_info_data_t base;
@@ -29,8 +31,7 @@ int main(int argc, char **argv) {
         for (NSString *key in [store dictionaryRepresentation]) {
             if ([key hasPrefix:@"spotifyglass."]) [store removeObjectForKey:key];
         }
-        [store setBool:YES forKey:SGKeyHideAds];
-        [store setBool:YES forKey:SGKeyHideUpsells];
+        [store setBool:YES forKey:SGKeyHideSearchVideos];
         SGSetFlagOverride(@"ios-account-switching.is_enabled", @YES);
         SGSetFlagOverride(@"ios-account-switching.max_accounts", @4);
         SGSetFlagOverride(@"ios-feature-adonappopen.enabled", @YES);
@@ -67,8 +68,9 @@ int main(int argc, char **argv) {
                (unsigned long)keys.count, first, best, best * 1000 / keys.count);
 
         NSUInteger forced = 0, wrong = 0;
+        if (![SGForcedFlagValue(kSearchVideos) isEqual:@NO]) { printf("the switch forced nothing\n"); wrong++; }
         for (NSString *key in keys) {
-            id expected = SGFlagOverride(key) ?: SGAdBlockForcedFlag(key);
+            id expected = SGFlagOverride(key) ?: ([key isEqualToString:kSearchVideos] ? @NO : nil);
             id got = SGForcedFlagValue(key);
             if (got) forced++;
             if (!(expected == got || [expected isEqual:got])) {

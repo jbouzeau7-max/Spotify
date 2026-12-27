@@ -8,7 +8,7 @@
 //
 // Setup: redesign (Redesigned UI stored on), bars (stand-ins for the tab bar and the now playing bar), rtl (right to
 // left), legacy (Legacy Liquid Glass on), warning (a red environment row at the top), keep (the stored
-// look stays; otherwise it is cleared first), pixie and clover (that extra is in the build; the order is the one they load in).
+// look stays; otherwise it is cleared first), clover (that extra is in the build).
 // Actions: sampler (a page with one of every kind of row under a pinned preview), scroll=<points from the top>, search
 // (the settings search opened as VoiceOver's action does), type=<text> (into its field), close (its close
 // button), back (the page popped), toggle=<section>.<row> (that row's switch flipped the way a tap does), cancel (the alert that
@@ -59,8 +59,6 @@ __attribute__((constructor(101))) static void harnessClasses(void) {
 static void loadExtra(NSString *name) {
     void *image = dlopen([NSBundle.mainBundle.bundlePath stringByAppendingFormat:@"/%@.dylib", name].fileSystemRepresentation, RTLD_NOW);
     if (!image) NSLog(@"[harness] %@ did not load: %s", name, dlerror());
-    void (*install)(void) = image ? dlsym(image, "SAPInstallDownloadSettings") : NULL;
-    if (install) dispatch_async(dispatch_get_main_queue(), ^{ install(); });
 }
 
 static BOOL sg_later;
@@ -221,7 +219,7 @@ static void addBars(UIWindow *window) {
         if ([arg isEqualToString:@"redesign"]) SGSetEnabled(SGKeyRedesign, YES);
         else if ([arg isEqualToString:@"warning"]) SGHarnessWarning = YES;
         else if ([arg isEqualToString:@"bars"]) bars = YES;
-        else if ([arg isEqualToString:@"pixie"] || [arg isEqualToString:@"clover"]) loadExtra(arg);
+        else if ([arg isEqualToString:@"clover"]) loadExtra(arg);
         else if ([arg isEqualToString:@"rtl"]) rtl = YES;
         else if ([arg isEqualToString:@"legacy"]) SGSetEnabled(SGKeyLegacyGlass, YES);
         else if (![arg isEqualToString:@"keep"]) [actions addObject:arg];

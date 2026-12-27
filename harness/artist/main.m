@@ -10,17 +10,7 @@
 #import "Redesigned/Kit/SGRHeaderInfo.h"
 #include <assert.h>
 
-static NSUInteger downloadPickerCalls, shuffleCalls, playCalls, followCalls;
-static NSString *downloadArtistURI, *downloadArtistName;
-static __weak UIViewController *downloadPresenter;
-
-__attribute__((visibility("default"))) void SAPShowArtistDownloads(NSString *uri, NSString *name, UIViewController *presenter) {
-    downloadPickerCalls++;
-    downloadArtistURI = [uri copy];
-    downloadArtistName = [name copy];
-    downloadPresenter = presenter;
-}
-
+static NSUInteger shuffleCalls, playCalls, followCalls;
 #pragma mark - Spotify's classes, by name
 
 @interface _TtC32CreativeWorkPlatform_TemplateKit12TemplateView : UIView @end
@@ -457,37 +447,23 @@ static NSArray<NSArray *> *musicList(void) {
                 [queue addObjectsFromArray:view.subviews];
             }
             assert(info);
-            UIControl *download = [info valueForKey:@"_artistDownload"];
             UIControl *mirroredFollow = [info valueForKey:@"_trailing"];
             UIControl *mirroredPlay = [info valueForKey:@"_roundPlay"];
             UIControl *infoButton = [info valueForKey:@"_info"];
-            BOOL conflict = [NSProcessInfo.processInfo.arguments containsObject:@"conflicting-uri"];
-            assert(conflict ? (!download || download.hidden) : download.window != nil && !download.hidden);
-            if (!conflict) {
-                [download sendActionsForControlEvents:UIControlEventTouchUpInside];
-                assert(downloadPickerCalls == 1);
-                assert([downloadArtistURI isEqualToString:@"spotify:artist:7n2wHs1TKAczGzO7Dd2rGr"]);
-                assert([downloadArtistName isEqualToString:NSProcessInfo.processInfo.environment[@"HARNESS_ARTIST"] ?: @"Shawn Mendes"]);
-                assert(downloadPresenter == root);
-            } else {
-                [download sendActionsForControlEvents:UIControlEventTouchUpInside];
-                assert(downloadPickerCalls == 0);
-            }
             assert([[mirroredFollow valueForKey:@"_stateShown"] integerValue] == ((sgh_platform.stateProvider.raw & 1) != 0));
             NSUInteger followsBefore = followCalls;
             [mirroredPlay sendActionsForControlEvents:UIControlEventTouchUpInside];
             [mirroredFollow sendActionsForControlEvents:UIControlEventTouchUpInside];
             assert(shuffleCalls == 0 && playCalls == 1 && followCalls == followsBefore + 1);
             CGRect original = info.frame;
-            for (NSNumber *width in (conflict ? @[] : @[@402, @320, @260])) {
+            for (NSNumber *width in @[@402, @320, @260]) {
                 info.frame = CGRectMake(original.origin.x, original.origin.y, width.doubleValue, original.size.height);
                 [info setNeedsLayout];
                 [info layoutIfNeeded];
                 assert(CGRectGetMinX(infoButton.frame) >= 0);
                 assert(CGRectGetMaxX(infoButton.frame) <= CGRectGetMinX(mirroredPlay.frame));
                 assert(CGRectGetMaxX(mirroredPlay.frame) <= CGRectGetMinX(mirroredFollow.frame));
-                assert(CGRectGetMaxX(mirroredFollow.frame) <= CGRectGetMinX(download.frame));
-                assert(CGRectGetMaxX(download.frame) <= width.doubleValue);
+                assert(CGRectGetMaxX(mirroredFollow.frame) <= width.doubleValue);
             }
             info.frame = original;
             [info setNeedsLayout];
@@ -497,7 +473,7 @@ static NSArray<NSArray *> *musicList(void) {
             [legacy layoutIfNeeded];
             UIView *legacyPlay = [legacy valueForKey:@"_play"];
             assert(fabs(CGRectGetMidX(legacyPlay.frame) - 201) < 0.5);
-            NSString *result = @"PASS: artist Info/Play/Follow/Download row, exact URI/name/presenter, native actions and identity conflict guard; legacy centered Play preserved\n";
+            NSString *result = @"PASS: artist Info/Play/Follow row and native actions; legacy centered Play preserved\n";
             NSURL *documents = [NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
             [result writeToURL:[documents URLByAppendingPathComponent:@"artist-actions-result.log"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
             NSLog(@"[harness] %@", result);

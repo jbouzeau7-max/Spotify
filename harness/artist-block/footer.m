@@ -1,7 +1,7 @@
 // Core/SGMenuFooter: the rows of the mod's at the foot of a context menu's table, on Mac Catalyst.
 #import "Core/SGMenuFooter.h"
 
-// A row of the album's menu, which stands in the footer alone or in a plain view (AlbumQueueMenu.x, BatchTranslation.x).
+// A row of the album's menu, which stands in the footer alone or in a plain view (BatchTranslation.x).
 @interface SGAlbumRow : UIControl
 @end
 @implementation SGAlbumRow
@@ -27,7 +27,7 @@
 }
 @end
 
-// Shared/LyricsTranslation's own placing (BatchTranslation.x, SGBatchTranslationInstall), in short; AlbumQueueMenu.x has the same.
+// Shared/LyricsTranslation's own placing (BatchTranslation.x, SGBatchTranslationInstall), in short.
 static void placeAlbumRow(UITableView *table, UIControl *row) {
     UIView *existing = table.tableFooterView;
     if (existing == row || (existing && ![existing isKindOfClass:UIControl.class] && [existing.subviews containsObject:row])) return;

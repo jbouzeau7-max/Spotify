@@ -27,7 +27,7 @@ NSArray<NSString *> *SGBlockedLabels(void);
 NSUInteger SGBlockedCount(NSString *label);
 void SGResetBlocked(void);
 
-@class SGModSection;
+@class SGModSection, UIViewController;
 // The telemetry, shared links and Jam switches.
 SGModSection *SGPrivacySection(void);
 SGModSection *SGPrivacyCountersSection(void (^reset)(void));   // `reset` runs once the counters are back at 0

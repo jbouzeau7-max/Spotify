@@ -2,11 +2,11 @@
 
 What the mod adds to each remote-config flag Spotify reads as it starts. `Shared/Flags/Flags.x` hands
 every read to `SGForcedFlagValue` (`Core/SGFlagForce.m`), which asks the redesign's forcer, the All
-flags override, AdBlock.m's forcer and the lyrics sources' one. The check builds those sources as Mac
+flags override, HomeFeed.m's forcer and the lyrics sources' one. The check builds those sources as Mac
 Catalyst, so the tweak's UIKit headers compile, and times passes over the generated table of every
-flag Spotify 9.1.78 has, with Hide ads, Hide upsells and three overrides stored.
+flag Spotify 9.1.78 has, with Search's videos hidden and three overrides stored.
 
-    cp ../../../spotifyglass-gpl/tweak/Sources/Shared/Flags/SGFlagList.m ../../tweak/Sources/Shared/Flags/   # or make flags
+    make -C ../.. flags IPA=<your decrypted IPA>   # once, for the table
     ./build.sh && ./build/launch-check
 
 It also checks that every answer is the one the live switches and overrides give, and fails if not.
@@ -14,7 +14,7 @@ Last it checks the override report Flags.x logs 15 s in (`SGFlagOverrideReport`)
 the table, one a forcer that beats overrides answers and one asked for only after the first report.
 2026-10-06: held.
 
-On an M-series Mac, five runs each:
+On an M-series Mac, five runs each, measured by Vitrine's author with its own switches:
 
 | | first pass | later pass | a read |
 |---|---|---|---|

@@ -24,7 +24,7 @@ NSURL *SGSpotifyURIFromText(NSString *text) { return [NSURL URLWithString:text];
 BOOL SGVitrineDJOn(void) { return applies; }
 
 static int performed;
-NSArray<NSString *> *SGGestureActionNames(void) { return @[@"Nothing", @"", @"", @"", @"", @"", @"", @"", @"Like"]; }
+NSArray<NSString *> *SGGestureActionNames(void) { return @[@"Nothing", @"", @"", @"", @"", @"", @"", @"", @"Like", @"Save this moment"]; }
 void SGTapPerform(NSString *place, SGTapKind kind) { performed++; }
 
 static void settle(NSTimeInterval seconds) {

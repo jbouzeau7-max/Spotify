@@ -424,7 +424,7 @@ BOOL SGLyricsClipWrite(NSURL *file, CGImageRef backdrop, NSString *line, NSStrin
     [writer startSessionAtSourceTime:kCMTimeZero];
     CGImageRef words = newWords(nil, line, next, size, NULL, style);
     BOOL ok = YES;
-    for (int32_t i = 0; i < frames && ok; i++) {
+    for (int32_t i = 0; i < frames && ok; i++) @autoreleasepool {
         while (!input.readyForMoreMediaData && writer.status == AVAssetWriterStatusWriting) [NSThread sleepForTimeInterval:0.002];
         CVPixelBufferRef buffer = NULL;
         ok = writer.status == AVAssetWriterStatusWriting && adaptor.pixelBufferPool
@@ -449,7 +449,10 @@ BOOL SGLyricsClipWrite(NSURL *file, CGImageRef backdrop, NSString *line, NSStrin
     dispatch_semaphore_t written = dispatch_semaphore_create(0);
     [writer finishWritingWithCompletionHandler:^{ dispatch_semaphore_signal(written); }];
     dispatch_semaphore_wait(written, DISPATCH_TIME_FOREVER);
-    if (writer.status != AVAssetWriterStatusCompleted) return NO;
+    if (writer.status != AVAssetWriterStatusCompleted) {
+        [NSFileManager.defaultManager removeItemAtURL:partial error:nil];
+        return NO;
+    }
     [NSFileManager.defaultManager removeItemAtURL:file error:nil];
     return [NSFileManager.defaultManager moveItemAtURL:partial toURL:file error:nil];
 }
@@ -618,7 +621,7 @@ static BOOL eachFrame(AVURLAsset *asset, AVAssetTrack *track, Motion motion, dou
         reader.timeRange = CMTimeRangeMake(CMTimeMakeWithSeconds(at, scale), CMTimeMakeWithSeconds(take, scale));
         if (![reader startReading]) return NO;
         CMSampleBufferRef sample;
-        while ((sample = [output copyNextSampleBuffer])) {
+        while ((sample = [output copyNextSampleBuffer])) @autoreleasepool {
             // The first frame may start before `at`; it shows from the start of this stretch.
             CMTime time = CMTimeMakeWithSeconds(done + MAX(CMTimeGetSeconds(CMSampleBufferGetPresentationTimeStamp(sample)) - at, 0), scale);
             CMSampleBufferRef timed = NULL;
@@ -712,7 +715,10 @@ BOOL SGLyricsClipWriteOverMotion(NSURL *file, NSURL *motionFile, NSString *previ
     dispatch_semaphore_t written = dispatch_semaphore_create(0);
     [writer finishWritingWithCompletionHandler:^{ dispatch_semaphore_signal(written); }];
     dispatch_semaphore_wait(written, DISPATCH_TIME_FOREVER);
-    if (writer.status != AVAssetWriterStatusCompleted) return NO;
+    if (writer.status != AVAssetWriterStatusCompleted) {
+        [NSFileManager.defaultManager removeItemAtURL:partial error:nil];
+        return NO;
+    }
     [NSFileManager.defaultManager removeItemAtURL:file error:nil];
     return [NSFileManager.defaultManager moveItemAtURL:partial toURL:file error:nil];
 }

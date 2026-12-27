@@ -76,7 +76,9 @@ BOOL SGPlayContext(NSString *address) {
 }
 
 // The song goes along in the context, as Vitrine DJ's do (VitrineDJ.x), so the player need not ask the server what is in it.
-BOOL SGPlaySong(NSString *address) {
+BOOL SGPlaySong(NSString *address) { return SGPlaySongFrom(address, 0); }
+
+BOOL SGPlaySongFrom(NSString *address, double seconds) {
     id<SGPlacePlayer> player = SGPlayer();
     NSURL *uri = [NSURL URLWithString:address];
     if (![player respondsToSelector:@selector(playContext:options:)] || !uri) return NO;
@@ -85,7 +87,9 @@ BOOL SGPlaySong(NSString *address) {
     SPTPlayerContext *context = [NSClassFromString(@"SPTPlayerContext") new];
     context.URI = uri;
     context.pages = @[page];
-    [player playContext:context options:[NSClassFromString(@"SPTPlayOptions") new]];
+    SPTPlayOptions *options = [NSClassFromString(@"SPTPlayOptions") new];
+    if (seconds > 0) options.seekTo = @(seconds);
+    [player playContext:context options:options];
     return YES;
 }
 

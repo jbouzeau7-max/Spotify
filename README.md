@@ -50,11 +50,17 @@ Ce que cette édition ajoute à Vitrine 1.0.0-beta.30 :
 
 - **Répéter un passage** : « Répéter à partir d'ici », puis « Répéter jusqu'ici », dans le menu ⋯ du lecteur ou dans Vitesse et
   hauteur. Pratique pour apprendre un solo ou des paroles.
+- **Moments enregistrés** : un appui sur « Enregistrer ce moment » (menu ⋯ du lecteur), ou un double appui, garde l'endroit exact
+  d'une chanson ou d'un podcast. La liste est dans la page Lecteur, et chaque moment se rejoue de là.
+- **Versions ignorées** : les versions live, les remix, les versions accélérées ou d'autres mots de ton choix sont passés dès qu'ils
+  commencent. « Live Forever » n'est pas une version live, et joue.
+- **Ce jour-là** : ce que tu écoutais à la date d'aujourd'hui, les années d'avant, dans les statistiques.
+- **Partager en image** : ton temps d'écoute, tes artistes et tes titres d'une période sur une image à partager.
 - **Séries d'écoute** : le nombre de jours d'affilée avec de la musique, et ta plus longue série, dans les statistiques.
 - **Anciens réglages** : les 12 derniers états de tes réglages sont gardés avant un import, avant une réinitialisation et une fois
   par jour s'ils ont changé. On y revient en un geste.
-- **Des corrections** : données séparées par compte, minuteries inutiles arrêtées, textes non traduits, affichage de droite à
-  gauche. Le détail est dans le [journal](CHANGELOG.md).
+- **Des corrections** : plusieurs plantages possibles évités, données séparées par compte, minuteries inutiles arrêtées, textes
+  non traduits, affichage de droite à gauche. Le détail est dans le [journal](CHANGELOG.md).
 
 ## Ce qui n'y est pas
 

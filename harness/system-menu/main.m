@@ -19,6 +19,7 @@
 #import "Redesigned/Player/Player.h"
 #import "Shared/LyricsSources/LyricsSources.h"
 #import "Shared/Player/PodcastChapters.h"
+#import "Shared/Player/SGBookmarks.h"
 #import "Shared/Player/SGLoop.h"
 #import "Shared/Player/SleepTimer.h"
 #import "Shared/Sing/Sing.h"
@@ -184,6 +185,9 @@ NSString *SGLoopNextTitle(void) { return @[@"Repeat from Here", @"Repeat to Here
 NSString *SGLoopTimes(void) { return sg_loopStep ? sg_loopStep == 1 ? @"1:12 –" : @"1:12 – 1:45" : nil; }
 BOOL SGLoopOn(void) { return sg_loopStep == 2; }
 BOOL SGLoopOffered(void) { return YES; }
+// Save This Moment: a song at 1:37.
+NSDictionary *SGBookmarkNow(void) { return @{SGBookmarkURI: @"spotify:track:now", SGBookmarkTitle: @"Song", SGBookmarkArtist: @"Artist", SGBookmarkSeconds: @97, SGBookmarkAdded: @1}; }
+BOOL SGSaveBookmark(void) { return YES; }
 UIView *SGRPinnedMoreRecentButton(void) { return nil; }
 void SGRPinnedMoreSpend(void) {}
 @class SGRMirrorButton;

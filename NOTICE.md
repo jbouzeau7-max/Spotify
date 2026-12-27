@@ -19,10 +19,10 @@ These parts of Vitrine are not in this edition, in source or in builds:
 
 ## Changed
 
-- New: a part of a song that repeats, days in a row in Listening stats, Earlier settings (a history of the settings), and pages of
-  their own for podcasts and for privacy.
-- Corrected: data kept for the account it belongs to (DJ session, plays from other devices, Home's shelves), clocks that ran for
-  nothing, texts with no translation, layouts that ignored right to left.
+- New: a part of a song that repeats, saved moments, versions of songs that are skipped, days in a row, On this day and a picture to
+  share in Listening stats, Earlier settings (a history of the settings), and pages of their own for podcasts and for privacy.
+- Corrected: data kept for the account it belongs to (DJ session, plays from other devices, Home's shelves), possible crashes
+  (moving covers, Home's list, a tab without a title), clocks and lookups that ran for nothing, texts with no translation, layouts that ignored right to left.
 - The check of known traps never ran with GNU find and reported success all the same. It runs now, and a test plants traps and
   expects it to fail.
 - GitHub builds the tweak and runs its test programs on a Mac for every push.

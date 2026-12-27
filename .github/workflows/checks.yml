@@ -131,18 +131,22 @@ jobs:
       - name: Harnesses run
         run: ./scripts/check-harnesses.sh
 
-      # motion crashed once in three runs (SIGTRAP). Taken out again once it is known why.
-      - name: The moving artwork, 45 times
-        if: ${{ !cancelled() }}
-        run: |
-          cd harness/motion && ./build.sh > /dev/null 2>&1 || true
-          seq 45 | xargs -n 1 -P 3 sh -c 'mkdir -p "build/run$0/build" && cd "build/run$0" && ../motion > log 2>&1; code=$?; [ $code = 0 ] || { echo "run $0 ends with $code"; tail -4 log; }'
-          sleep 10
-          ls ~/Library/Logs/DiagnosticReports | grep -q motion && exit 1 || true
-
       - name: Simulator harnesses build
         if: ${{ !cancelled() }}
         run: ./scripts/check-harnesses.sh --apps
+
+      # The mod's own pages with made-up songs, opened in a simulator: one that closes fails the job, and the pictures are kept
+      # for a look.
+      - name: The new pages open
+        if: ${{ !cancelled() }}
+        run: ./scripts/page-pictures.sh
+
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: pages
+          path: out/pages/
+          retention-days: 7
 
       - name: The whole log of each that failed
         if: ${{ failure() }}

@@ -177,6 +177,7 @@ static NSArray *groups(NSString *pattern, NSString *plain, NSString *text) {
     NSRegularExpression *expression = [made objectForKey:pattern];
     if (!expression) {
         expression = [NSRegularExpression regularExpressionWithPattern:[NSString stringWithFormat:@"^(?:%@)$", pattern] options:NSRegularExpressionCaseInsensitive error:nil];
+        if (!expression) return nil;
         [made setObject:expression forKey:pattern];
     }
     NSTextCheckingResult *match = [expression firstMatchInString:plain options:0 range:NSMakeRange(0, plain.length)];

@@ -1,6 +1,8 @@
 // Recently played: every play in the log, the newest first, day by day; a tap plays the song again. The idea is
 // michaelmelita1's (PR 199, his History: the songs really listened to, not those skipped over).
 //
+// On this day is the same list with only the plays of today's date in earlier years.
+//
 // The log can hold years of plays, so this is a table of its own and not SGModPage's rows: a row is made as it comes on
 // screen, and Spotify is asked only for the covers of the rows on it, all of them at once and never while the list flies by.
 #import "Core/SGCore.h"
@@ -18,6 +20,7 @@ static const CGFloat kCover = 40, kCoverGap = 12;
 @end
 
 @implementation SGRecentPage {
+    BOOL _onThisDay;
     NSArray<SGPlayDay *> *_days;   // nil until they are read
     NSDictionary<NSString *, NSString *> *_addresses;
     NSUInteger _changes;           // of the log, when they were read
@@ -28,9 +31,10 @@ static const CGFloat kCover = 40, kCoverGap = 12;
     BOOL _asking, _coming;
 }
 
-- (instancetype)init {
+- (instancetype)initOnThisDay:(BOOL)onThisDay {
     if (!(self = [super initWithStyle:UITableViewStyleInsetGrouped])) return nil;
-    self.title = SGL(@"Recently played");
+    _onThisDay = onThisDay;
+    self.title = onThisDay ? SGL(@"On this day") : SGL(@"Recently played");
     _pictures = [NSMutableDictionary dictionary];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(logChanged) name:SGPlayLogChanged object:nil];
     return self;
@@ -38,7 +42,8 @@ static const CGFloat kCover = 40, kCoverGap = 12;
 
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
-    _off = !SGEnabled(SGKeyListeningStats);
+    // The years before are what they are, whether or not plays are written down now.
+    _off = !_onThisDay && !SGEnabled(SGKeyListeningStats);
     [self read];
     [self showNote];
 }
@@ -70,9 +75,11 @@ static const CGFloat kCover = 40, kCoverGap = 12;
     _changes = log.changes;
     _others = others;
     _today = today;
+    BOOL onThisDay = _onThisDay;
+    int64_t now = (int64_t)time(NULL);
     __weak SGRecentPage *weakSelf = self;
     [log withPlays:^(NSArray<SGPlay *> *plays) {
-        NSArray<SGPlayDay *> *days = SGPlaysByDay(plays, calendar);
+        NSArray<SGPlayDay *> *days = onThisDay ? SGPlaysOnThisDay(plays, now, calendar) : SGPlaysByDay(plays, calendar);
         NSDictionary<NSString *, NSString *> *addresses = SGSongAddresses(plays);
         dispatch_async(dispatch_get_main_queue(), ^{ [weakSelf show:days addresses:addresses]; });
     }];
@@ -207,7 +214,9 @@ static NSString *const kOffNote = @"Recording is off. To add new plays, turn on 
 
 // What to do about a log with nothing in it.
 - (NSString *)emptyNote {
-    return !_days || _days.count ? nil : SGL(_off ? kOffNote : @"Songs you play appear here after 30 seconds, or after half of a shorter track. Everything stays on this phone.");
+    if (!_days || _days.count) return nil;
+    if (_onThisDay) return SGL(@"To see earlier years, import Spotify's data export in Listening stats.");
+    return SGL(_off ? kOffNote : @"Songs you play appear here after 30 seconds, or after half of a shorter track. Everything stays on this phone.");
 }
 
 - (UIView *)tableView:(UITableView *)table viewForFooterInSection:(NSInteger)section {
@@ -224,7 +233,8 @@ static NSString *const kOffNote = @"Recording is off. To add new plays, turn on 
     SGPlay *play = [self playAt:path];
     if (!play) {
         UITableViewCell *cell = SGDequeueCell(table, @"none");
-        SGFillCell(cell, SGL(_days ? @"No plays are recorded or imported yet." : SGStatsLoading), nil, SGGrey(), nil);
+        NSString *none = _onThisDay ? @"No plays on this date in earlier years." : @"No plays are recorded or imported yet.";
+        SGFillCell(cell, SGL(_days ? none : SGStatsLoading), nil, SGGrey(), nil);
         return cell;
     }
     UITableViewCell *cell = SGDequeueCell(table, @"play");
@@ -267,4 +277,5 @@ static NSString *const kOffNote = @"Recording is off. To add new plays, turn on 
 
 @end
 
-UIViewController *SGListeningRecentPage(void) { return [SGRecentPage new]; }
+UIViewController *SGListeningRecentPage(void) { return [[SGRecentPage alloc] initOnThisDay:NO]; }
+UIViewController *SGListeningThisDayPage(void) { return [[SGRecentPage alloc] initOnThisDay:YES]; }

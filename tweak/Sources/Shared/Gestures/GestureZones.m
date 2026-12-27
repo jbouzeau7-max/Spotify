@@ -5,7 +5,7 @@
 NSArray<NSString *> *SGGestureActionNames(void) {
     return @[@"Nothing", @"Seek back", @"Seek forward", @"Play or pause", @"Next track",
              @"Previous track", @"Shuffle", @"Repeat",
-             @"Like"];
+             @"Like", @"Save this moment"];
 }
 
 NSArray<NSString *> *SGGestureSplitNames(void) {

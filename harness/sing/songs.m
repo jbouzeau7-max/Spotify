@@ -210,7 +210,9 @@ static void combined(void) {
     SGSetSingInstrument(SGKeySingDrums, 0.5);
     // Once the song's other file is open.
     BOOL (^apart)(void) = ^{ return (BOOL)(stemsNow() == 3); };
-    BOOL in = becomes(0.5, apart) && SGSingLoaderPartsFastState() == SGSingFastReady;
+    // Its Neural Engine copy is in too, where there is a Neural Engine: GitHub's virtual Mac has none.
+    SGSingFastState fast = neuralWanted() ? SGSingFastReady : SGSingFastNone;
+    BOOL in = becomes(0.5, apart) && SGSingLoaderPartsFastState() == fast;
     SAY(in && atomic_load(&sg_stemsLoads) == loads && !becomes(2.5, ^{ return (BOOL)(stemsNow() == 1); }), @"the drums at half: both, page or not");
     SGSetSingInstrument(SGKeySingDrums, 1);
     SAY(stemsNow() == 1, @"back at 100%%: the voice model alone at once");

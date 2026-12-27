@@ -1,4 +1,4 @@
-// Skips a blocked song, or a track by a blocked artist, the moment the player moves onto it, whatever started it: the
+// Skips a blocked song, a track by a blocked artist or a version on the list, the moment the player moves onto it, whatever started it: the
 // queue, autoplay, a radio or a tap. The track is read off SPTEsperantoPlayer, the app's player,
 // which the now playing bar asks for its state from launch on; the full screen player's playback
 // controller only exists while that player does, so it is the skip's first choice, not the source. A
@@ -103,6 +103,11 @@ static void trackMayHaveChanged(void) {
         judge(track, artist);
         return;
     }
+    if ([key hasPrefix:kSongPrefix] && SGBlockedVersionIn(track.trackTitle)) {
+        SGLog(@"artist block: a version on the list");
+        judge(track, @{SGArtistName: track.artistName ?: @"?"});
+        return;
+    }
     SGAskSongBlocked(key, ^(BOOL blocked) {
         // The answer can come after the song has changed, or after it was looked at again.
         if (look != looks || ![key isEqualToString:trackKey(playingTrack(NO))]) return;
@@ -138,7 +143,7 @@ void SGSkipIfPlaying(NSString *uri) {
 %hook MPNowPlayingInfoCenter
 - (void)setNowPlayingInfo:(NSDictionary *)info {
     %orig;
-    if (!SGFlag(SGKeyArtistBlock, NO) && !SGBlockedSongs().count) return;
+    if (!SGFlag(SGKeyArtistBlock, NO) && !SGBlockedSongs().count && !SGArray(SGKeyVersionBlockList).count) return;
     dispatch_async(dispatch_get_main_queue(), ^{ trackMayHaveChanged(); });
 }
 %end

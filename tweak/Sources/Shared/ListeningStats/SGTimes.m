@@ -270,6 +270,38 @@ SGOneStats *SGStatsOfOne(NSArray<SGPlay *> *plays, SGStatKind kind, NSString *ur
 @implementation SGPlayDay
 @end
 
+NSArray<SGPlayDay *> *SGPlaysOnThisDay(NSArray<SGPlay *> *plays, int64_t now, NSCalendar *calendar) {
+    int64_t oldest = INT64_MAX;
+    for (SGPlay *play in plays) if (play.end > 0) oldest = MIN(oldest, play.end);
+    if (oldest >= now) return @[];
+    NSCalendarUnit units = NSCalendarUnitYear | NSCalendarUnitMonth | NSCalendarUnitDay;
+    NSDateComponents *today = [calendar components:units fromDate:dateOf(now)];
+    // The day of each year once, and then only numbers for each play: a log can hold hundreds of thousands.
+    NSMutableData *held = [NSMutableData data];
+    for (NSInteger year = today.year - 1; ; year--) {
+        NSDateComponents *then = [NSDateComponents new];
+        then.year = year;
+        then.month = today.month;
+        then.day = today.day;
+        NSDate *date = [calendar dateFromComponents:then];
+        if (!date) break;
+        SGSpan day = SGSpanOfDays(secondsOf(date), secondsOf(date), calendar);
+        if (day.to <= oldest) break;
+        if ([calendar components:units fromDate:date].day == today.day) [held appendBytes:&day length:sizeof day];
+    }
+    const SGSpan *days = held.bytes;
+    NSUInteger count = held.length / sizeof *days;
+    NSMutableArray<SGPlay *> *heard = [NSMutableArray array];
+    for (SGPlay *play in plays) {
+        for (NSUInteger i = 0; i < count && play.end < days[i].to; i++) {
+            if (play.end < days[i].from) continue;
+            [heard addObject:play];
+            break;
+        }
+    }
+    return SGPlaysByDay(heard, calendar);
+}
+
 NSArray<SGPlayDay *> *SGPlaysByDay(NSArray<SGPlay *> *plays, NSCalendar *calendar) {
     // Turned around first, so that of two plays of one second, or of one minute of the basic export, the later in the log leads.
     NSArray<SGPlay *> *newest = [plays.reverseObjectEnumerator.allObjects sortedArrayWithOptions:NSSortStable usingComparator:^NSComparisonResult(SGPlay *a, SGPlay *b) {

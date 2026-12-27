@@ -185,7 +185,7 @@ BOOL SGFluidClipWrite(NSURL *file, CGImageRef cover, CGSize size) {
     [writer startSessionAtSourceTime:kCMTimeZero];
     Parts parts = makeParts(cover, size);
     BOOL ok = parts.blurred && parts.cover;
-    for (int32_t i = 0; i < frames && ok; i++) {
+    for (int32_t i = 0; i < frames && ok; i++) @autoreleasepool {
         while (!input.readyForMoreMediaData && writer.status == AVAssetWriterStatusWriting) [NSThread sleepForTimeInterval:0.002];
         CVPixelBufferRef buffer = NULL;
         ok = writer.status == AVAssetWriterStatusWriting && adaptor.pixelBufferPool
@@ -209,7 +209,10 @@ BOOL SGFluidClipWrite(NSURL *file, CGImageRef cover, CGSize size) {
     dispatch_semaphore_t written = dispatch_semaphore_create(0);
     [writer finishWritingWithCompletionHandler:^{ dispatch_semaphore_signal(written); }];
     dispatch_semaphore_wait(written, DISPATCH_TIME_FOREVER);
-    if (writer.status != AVAssetWriterStatusCompleted) return NO;
+    if (writer.status != AVAssetWriterStatusCompleted) {
+        [NSFileManager.defaultManager removeItemAtURL:partial error:nil];
+        return NO;
+    }
     [NSFileManager.defaultManager removeItemAtURL:file error:nil];
     return [NSFileManager.defaultManager moveItemAtURL:partial toURL:file error:nil];
 }

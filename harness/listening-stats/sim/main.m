@@ -14,6 +14,7 @@
 // recent (some days of plays with addresses, for Recently played), long (20,000 of them over three years), off and on (Record plays),
 // open (Recently played pushed, and how long until its rows are drawn), far (to the middle of the list), appear (the page on top comes on screen again),
 // zone (the phone is in Tokyo now), voice (what VoiceOver says of the rows in sight), tell (a play recorded while it is open).
+// share (Share as a picture on the period's page on top; the file is tmp/Vitrine.png, scripts/page-pictures.sh copies it).
 // big (200,000 plays over ten years, of 9,000 songs) goes before the page is built, as erase, seed, history and young do.
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
@@ -184,13 +185,13 @@ static NSArray<NSString *> *goesFirst(void) { return @[@"erase", @"seed", @"hist
     [picker.delegate documentPicker:picker didPickDocumentsAtURLs:@[json, zipURL]];
     // The import row while the files are read, before the merge comes back, and the guard against a second pick.
     UITableView *table = self.table;
-    UITableViewCell *row = [table.dataSource tableView:table cellForRowAtIndexPath:[NSIndexPath indexPathForRow:3 inSection:2]];
+    UITableViewCell *row = [table.dataSource tableView:table cellForRowAtIndexPath:[NSIndexPath indexPathForRow:3 inSection:3]];
     SGHarnessPicker = nil;
-    [table.delegate tableView:table didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:3 inSection:2]];
+    [table.delegate tableView:table didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:3 inSection:3]];
     NSLog(@"[harness] importing: the row reads \"%@\", a second tap %@", [(UILabel *)row.accessoryView text],
           SGHarnessPicker ? @"opens the picker again" : @"is ignored");
     [self after:1.5 do:^{
-        UITableViewCell *after = [table.dataSource tableView:table cellForRowAtIndexPath:[NSIndexPath indexPathForRow:3 inSection:2]];
+        UITableViewCell *after = [table.dataSource tableView:table cellForRowAtIndexPath:[NSIndexPath indexPathForRow:3 inSection:3]];
         NSLog(@"[harness] imported: the row reads \"%@\"", [(UILabel *)after.accessoryView text]);
     }];
     [self after:2 do:^{
@@ -275,7 +276,7 @@ static NSArray<NSString *> *goesFirst(void) { return @[@"erase", @"seed", @"hist
     } else if ([verb isEqualToString:@"open"]) {
         [SGListeningLog() forget];
         CFAbsoluteTime start = CFAbsoluteTimeGetCurrent();
-        [table.delegate tableView:table didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:1]];
+        [table.delegate tableView:table didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:2]];
         double pushed = CFAbsoluteTimeGetCurrent() - start;
         [self waitForRows:start pushed:pushed];
     } else if ([verb isEqualToString:@"far"]) {
@@ -324,6 +325,12 @@ static NSArray<NSString *> *goesFirst(void) { return @[@"erase", @"seed", @"hist
         [picker sendActionsForControlEvents:UIControlEventValueChanged];
     } else if ([verb isEqualToString:@"show"]) {
         [table scrollToRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:value.integerValue] atScrollPosition:UITableViewScrollPositionTop animated:NO];
+    } else if ([verb isEqualToString:@"share"]) {
+        // Share as a picture, on a period's page: the file it draws is Vitrine.png in tmp.
+        SEL share = NSSelectorFromString(@"share");
+        UIViewController *top = self.nav.topViewController;
+        if ([top respondsToSelector:share]) ((void (*)(id, SEL))[top methodForSelector:share])(top, share);
+        else NSLog(@"[harness] no page to share");
     } else if ([verb isEqualToString:@"pop"]) {
         [self.nav popViewControllerAnimated:YES];
     } else if ([verb isEqualToString:@"bottom"]) {

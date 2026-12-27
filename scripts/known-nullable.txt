@@ -32,7 +32,7 @@
 3 tweak/Sources/Redesigned/ContextMenu/ContextMenu.x
 2 tweak/Sources/Redesigned/ContextMenu/ContextMenuNative26.x
 2 tweak/Sources/Redesigned/ContextMenu/SGRDropdownController.m
-7 tweak/Sources/Redesigned/Home/HomeHeader.x
+5 tweak/Sources/Redesigned/Home/HomeHeader.x
 1 tweak/Sources/Redesigned/Home/HomeHeadings.x
 1 tweak/Sources/Redesigned/Home/HomeShelves.m
 4 tweak/Sources/Redesigned/Home/HomeTopPicks.x

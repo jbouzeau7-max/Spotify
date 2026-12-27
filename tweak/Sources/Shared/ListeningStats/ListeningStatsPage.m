@@ -229,7 +229,10 @@ UIViewController *SGListeningStatsPage(void) {
         SGSection(nil, periods),
         SGNotedSection(nil, @[run(@"Days in a row", kRunNow), run(@"Longest run of days", kRunLongest)],
                        @"Days with at least one play. Today counts once you have played something, and until then the run goes on."),
-        SGSection(nil, @[SGPageRow(@"Recently played", ^UIViewController *{ return SGListeningRecentPage(); })]),
+        SGSection(nil, @[
+            SGPageRow(@"Recently played", ^UIViewController *{ return SGListeningRecentPage(); }),
+            SGPageRow(@"On this day", ^UIViewController *{ return SGListeningThisDayPage(); }),
+        ]),
         SGNotedSection(@"Listening history", @[
             record,
             others,

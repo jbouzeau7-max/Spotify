@@ -62,18 +62,26 @@ BOOL SGMotionClipShapeUnless(NSURL *file, CGFloat ratio, NSURL *out, BOOL (^stop
     [writer addInput:input];
     if (![reader startReading] || ![writer startWriting]) {
         [reader cancelReading];
+        [NSFileManager.defaultManager removeItemAtURL:partial error:nil];
         return NO;
     }
     BOOL ok = YES, started = NO;
-    while (ok) {
+    while (ok) @autoreleasepool {
         if (stop()) {
             ok = NO;
             break;
         }
         CMSampleBufferRef sample = [frames copyNextSampleBuffer];
         if (!sample) break;
+        // A buffer can hold a mark (the end of an edit) and no picture, or a time that is none. The writer throws at
+        // a session that starts at no time, and such a buffer is no frame of the clip.
+        CMTime time = CMSampleBufferGetPresentationTimeStamp(sample);
+        if (!CMSampleBufferGetImageBuffer(sample) || !CMTIME_IS_NUMERIC(time)) {
+            CFRelease(sample);
+            continue;
+        }
         if (!started) {
-            [writer startSessionAtSourceTime:CMSampleBufferGetPresentationTimeStamp(sample)];
+            [writer startSessionAtSourceTime:time];
             started = YES;
         }
         while (!input.readyForMoreMediaData && writer.status == AVAssetWriterStatusWriting) [NSThread sleepForTimeInterval:0.002];
@@ -89,7 +97,10 @@ BOOL SGMotionClipShapeUnless(NSURL *file, CGFloat ratio, NSURL *out, BOOL (^stop
     dispatch_semaphore_t written = dispatch_semaphore_create(0);
     [writer finishWritingWithCompletionHandler:^{ dispatch_semaphore_signal(written); }];
     dispatch_semaphore_wait(written, DISPATCH_TIME_FOREVER);
-    if (writer.status != AVAssetWriterStatusCompleted) return NO;
+    if (writer.status != AVAssetWriterStatusCompleted) {
+        [NSFileManager.defaultManager removeItemAtURL:partial error:nil];
+        return NO;
+    }
     [NSFileManager.defaultManager removeItemAtURL:out error:nil];
     return [NSFileManager.defaultManager moveItemAtURL:partial toURL:out error:nil];
 }

@@ -1,6 +1,6 @@
 // The Blocked artists & songs page: the artists' switch, whether a featured credit counts, blocking someone off the
-// track playing now, and the list, swiped to unblock; then the song playing and the blocked songs, which are
-// skipped with the switch off too. The hook reads all of it per track, so a change needs no restart.
+// track playing now, and the list, swiped to unblock; then the song playing and the blocked songs, and the versions to skip
+// (Live, Remix), which are both skipped with the switch off too. The hook reads all of it per track, so a change needs no restart.
 #import "Core/SGCore.h"
 #import "Settings/SGPage.h"
 #import "Settings/SGPageStyle.h"
@@ -14,6 +14,8 @@ typedef NS_ENUM(NSInteger, SGArtistSection) {
     SGArtistSectionList,
     SGArtistSectionAddSong,
     SGArtistSectionSongs,
+    SGArtistSectionAddVersion,
+    SGArtistSectionVersions,
     SGArtistSectionCount,
 };
 
@@ -24,8 +26,18 @@ static NSString *songsNote(void) {
     return SGL(@"These songs are always skipped, and so is the same recording on another album. A live version or a remix is another recording and still plays.");
 }
 
+static NSString *versionsNote(void) {
+    return SGL(@"A song is skipped when its title has one of these words after a dash or in brackets, as in “Song - Live” or “Song (Remix)”. A song that is only named that way still plays.");
+}
+
+// What Spotify's titles call the versions people skip most. The words are the titles' own, so they are not translated.
+static NSArray<NSString *> *usualVersions(void) {
+    return @[@"Live", @"Remix", @"Sped Up", @"Slowed", @"Nightcore", @"Karaoke", @"Instrumental", @"Acoustic", @"Commentary"];
+}
+
 @implementation SGArtistBlockPage {
     NSArray<NSDictionary *> *_blocked, *_songs;
+    NSArray<NSString *> *_versions;
 }
 
 - (instancetype)init {
@@ -33,6 +45,7 @@ static NSString *songsNote(void) {
     self.title = SGL(@"Blocked artists & songs");
     _blocked = SGBlockedArtists();
     _songs = SGBlockedSongs();
+    _versions = SGBlockedVersions();
     return self;
 }
 
@@ -50,6 +63,7 @@ static NSString *songsNote(void) {
 - (void)reload {
     _blocked = SGBlockedArtists();
     _songs = SGBlockedSongs();
+    _versions = SGBlockedVersions();
     [self.tableView reloadData];
 }
 
@@ -61,25 +75,33 @@ static NSString *songsNote(void) {
     if (section == SGArtistSectionSwitch) return 2;
     if (section == SGArtistSectionList) return MAX((NSInteger)_blocked.count, 1);
     if (section == SGArtistSectionSongs) return MAX((NSInteger)_songs.count, 1);
+    if (section == SGArtistSectionVersions) return MAX((NSInteger)_versions.count, 1);
     return 1;
 }
 
 - (UIView *)tableView:(UITableView *)table viewForHeaderInSection:(NSInteger)section {
     if (section == SGArtistSectionList) return SGSectionHeader(table, @"Blocked artists");
     if (section == SGArtistSectionSongs) return SGSectionHeader(table, @"Blocked songs");
+    if (section == SGArtistSectionVersions) return SGSectionHeader(table, @"Skipped versions");
     return nil;
 }
 
 - (CGFloat)tableView:(UITableView *)table heightForHeaderInSection:(NSInteger)section {
-    return section == SGArtistSectionList || section == SGArtistSectionSongs ? SGSectionHeaderHeight() : SGSectionGap;
+    return section == SGArtistSectionList || section == SGArtistSectionSongs || section == SGArtistSectionVersions ? SGSectionHeaderHeight() : SGSectionGap;
+}
+
+static NSString *noteUnder(NSInteger section) {
+    return section == SGArtistSectionSongs ? songsNote() : section == SGArtistSectionVersions ? versionsNote() : nil;
 }
 
 - (CGFloat)tableView:(UITableView *)table heightForFooterInSection:(NSInteger)section {
-    return section == SGArtistSectionSongs ? SGSectionFooterHeight(table, songsNote()) : CGFLOAT_MIN;
+    NSString *note = noteUnder(section);
+    return note ? SGSectionFooterHeight(table, note) : CGFLOAT_MIN;
 }
 
 - (UIView *)tableView:(UITableView *)table viewForFooterInSection:(NSInteger)section {
-    return section == SGArtistSectionSongs ? SGSectionFooter(table, songsNote()) : nil;
+    NSString *note = noteUnder(section);
+    return note ? SGSectionFooter(table, note) : nil;
 }
 
 // Which credit counts, a menu that waits on the switch over it.
@@ -111,7 +133,7 @@ static NSString *songsNote(void) {
 
 - (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)path {
     if (path.section == SGArtistSectionSwitch && path.row == 1) return [self modeCell:table];
-    NSString *identifier = path.section == SGArtistSectionAdd ? @"artistPick" : path.section == SGArtistSectionAddSong ? @"artistAction" : @"artist";
+    NSString *identifier = path.section == SGArtistSectionAdd ? @"artistPick" : path.section == SGArtistSectionAddVersion ? @"versionPick" : path.section == SGArtistSectionAddSong ? @"artistAction" : @"artist";
     UITableViewCell *cell = SGDequeueCell(table, identifier);
     switch (path.section) {
         case SGArtistSectionSwitch: {
@@ -129,6 +151,14 @@ static NSString *songsNote(void) {
             break;
         case SGArtistSectionAddSong:
             SGFillActionCell(cell, SGL(@"Block the song playing"), nil, NO);
+            break;
+        case SGArtistSectionAddVersion:
+            SGFillActionCell(cell, SGL(@"Skip a version…"), nil, NO);
+            SGRowMenu(cell, SGL(@"Skip a version…"), nil, [self versionMenu]);
+            break;
+        case SGArtistSectionVersions:
+            if (_versions.count) SGFillCell(cell, _versions[(NSUInteger)path.row], nil, nil, nil);
+            else SGFillCell(cell, SGL(@"None yet"), nil, SGGrey(), nil);
             break;
         case SGArtistSectionSongs: {
             NSDictionary *song = _songs.count ? _songs[(NSUInteger)path.row] : nil;
@@ -149,16 +179,19 @@ static NSString *songsNote(void) {
 }
 
 - (BOOL)tableView:(UITableView *)table canEditRowAtIndexPath:(NSIndexPath *)path {
-    return (path.section == SGArtistSectionList && _blocked.count) || (path.section == SGArtistSectionSongs && _songs.count);
+    return (path.section == SGArtistSectionList && _blocked.count) || (path.section == SGArtistSectionSongs && _songs.count)
+        || (path.section == SGArtistSectionVersions && _versions.count);
 }
 
 - (NSString *)tableView:(UITableView *)table titleForDeleteConfirmationButtonForRowAtIndexPath:(NSIndexPath *)path {
+    if (path.section == SGArtistSectionVersions) return SGL(@"Remove");
     return SGL(@"Unblock");
 }
 
 - (void)tableView:(UITableView *)table commitEditingStyle:(UITableViewCellEditingStyle)style forRowAtIndexPath:(NSIndexPath *)path {
     if (style != UITableViewCellEditingStyleDelete) return;
-    if (path.section == SGArtistSectionSongs) SGUnblockSong(_songs[(NSUInteger)path.row][SGArtistURI]);
+    if (path.section == SGArtistSectionVersions) SGUnblockVersion(_versions[(NSUInteger)path.row]);
+    else if (path.section == SGArtistSectionSongs) SGUnblockSong(_songs[(NSUInteger)path.row][SGArtistURI]);
     else SGUnblockArtist(_blocked[(NSUInteger)path.row][SGArtistURI]);
     [self reload];
 }
@@ -205,6 +238,38 @@ static NSString *songsNote(void) {
         done(actions);
     }];
     return [UIMenu menuWithTitle:SGL(@"Block") children:@[rows]];
+}
+
+// The usual words, those on the list checked, and any other.
+- (UIMenu *)versionMenu {
+    __weak typeof(self) weakSelf = self;
+    NSMutableArray<UIMenuElement *> *words = [NSMutableArray array];
+    for (NSString *word in usualVersions()) {
+        BOOL on = [_versions containsObject:word];
+        UIAction *action = [UIAction actionWithTitle:word image:nil identifier:nil handler:^(UIAction *picked) {
+            if (on) SGUnblockVersion(word);
+            else SGBlockVersion(word);
+            [weakSelf reload];
+        }];
+        action.state = on ? UIMenuElementStateOn : UIMenuElementStateOff;
+        [words addObject:action];
+    }
+    UIAction *other = [UIAction actionWithTitle:SGL(@"Another word…") image:nil identifier:nil handler:^(UIAction *picked) { [weakSelf askForVersion]; }];
+    return [UIMenu menuWithChildren:@[[UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:words], other]];
+}
+
+- (void)askForVersion {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:SGL(@"Skip a Version") message:SGL(@"A word or two that Spotify adds to the titles, such as “Remastered” or “Demo”.")
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    __weak UIAlertController *shown = alert;
+    __weak typeof(self) weakSelf = self;
+    [alert addAction:[UIAlertAction actionWithTitle:SGL(@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:SGL(@"Add") style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        SGBlockVersion(shown.textFields.firstObject.text);
+        [weakSelf reload];
+    }]];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) { field.autocapitalizationType = UITextAutocapitalizationTypeWords; }];
+    SGPresentAfterMenu(alert);   // asked from a menu, which is still going away
 }
 
 - (void)toggled:(UISwitch *)toggle {

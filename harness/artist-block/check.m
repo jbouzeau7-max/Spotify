@@ -58,9 +58,37 @@ static void songList(void) {
     [defaults removeObjectForKey:SGKeySongBlockList];
 }
 
+static void versions(void) {
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    [defaults removeObjectForKey:SGKeyVersionBlockList];
+    expect(!SGBlockedVersionIn(@"Song - Live"), @"with no word on the list every version plays");
+    NSDictionary<NSString *, NSString *> *read = @{
+        @"Song": @"", @"Song - Live at Wembley": @"Live at Wembley", @"Song (Remix)": @"Remix", @"Song [Demo]": @"Demo", @"Live and Let Die": @"",
+        @"(Everything I Do) I Do It for You": @"", @"Song (feat. Live Crew)": @"", @"Song (with The Remix)": @"", @"Song (feat. X) [Y Remix]": @"Y Remix",
+        @"Song (Acoustic - Live)": @"Acoustic - Live", @"Song (Remix) - Sped Up": @"Sped Up / Remix", @"Up-Tempo": @"", @"": @"", @"Song – Slowed": @"Slowed"};
+    NSMutableArray<NSString *> *wrong = [NSMutableArray array];
+    for (NSString *title in read) if (![SGVersionInTitle(title) isEqualToString:read[title]]) [wrong addObject:[NSString stringWithFormat:@"%@ -> %@", title, SGVersionInTitle(title)]];
+    expect(!wrong.count, [@"what a title says of its version " stringByAppendingString:[wrong componentsJoinedByString:@"; "]]);
+
+    for (NSString *word in @[@"Live", @"live ", @"Sped Up", @"", @" - ", @"\u30E9\u30A4\u30D6"]) SGBlockVersion(word);
+    NSArray<NSString *> *kept = @[@"Live", @"Sped Up", @"\u30E9\u30A4\u30D6"];
+    expect([SGBlockedVersions() isEqual:kept], @"a word is kept once, whatever its case, and nothing without a letter");
+    NSDictionary<NSString *, NSString *> *skips = @{@"Song - LIVE": @"Live", @"Song (sped-up version)": @"Sped Up", @"Song (L\u00EDve)": @"Live", @"\u66F2 (\u30E9\u30A4\u30D6\u7248)": @"\u30E9\u30A4\u30D6"};
+    for (NSString *title in skips) expect([SGBlockedVersionIn(title) isEqualToString:skips[title]], [title stringByAppendingString:@" is skipped"]);
+    for (NSString *title in @[@"Live and Let Die", @"Song - Alive", @"Song (Deliver Us)", @"Song - Speed Up", @"Song (feat. Live Crew)"])
+        expect(!SGBlockedVersionIn(title), [title stringByAppendingString:@" plays"]);
+    expect(!SGBlockedVersionIn(nil), @"a song with no title plays");
+    SGUnblockVersion(@"Live");
+    expect(!SGBlockedVersionIn(@"Song - Live") && SGBlockedVersionIn(@"Song - Sped Up"), @"one word taken off leaves the others");
+    [defaults setObject:@[@1, @"--", @{}, @"Demo"] forKey:SGKeyVersionBlockList];
+    expect([SGBlockedVersions() isEqual:@[@"Demo"]] && SGBlockedVersionIn(@"Song - Demo"), @"what is no word is left out");
+    [defaults removeObjectForKey:SGKeyVersionBlockList];
+}
+
 int main(void) {
     @autoreleasepool {
         songList();
+        versions();
         skipLimit();
         printf(failures ? "%d failed\n" : "all hold\n", failures);
         return failures != 0;

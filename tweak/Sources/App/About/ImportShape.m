@@ -32,6 +32,8 @@ static NSDictionary<NSString *, id> *shapes(void) {
             @"spotifyglass.motion.sources": @[kText],
             @"spotifyglass.artistBlock.list": @[blocked],
             @"spotifyglass.artistBlock.songs": @[blocked],
+            @"spotifyglass.artistBlock.versions": @[kText],
+            @"spotifyglass.bookmarks": @[@{@"uri": kText, @"title": kText, @"artist": kText, @"seconds": kNumber, @"added": kNumber}],
             @"spotifyglass.audioPresets": @{@"*": @{@"*": kEither}},
             @"spotifyglass.audioOutputs": @{@"*": @{@"name": kText, @"path": kText, @"nodes": kText}},
             @"spotifyglass.audioOutputs.own": @{@"nodes": kText, @"headphone": kText, @"on": kNumber, @"left": kText,

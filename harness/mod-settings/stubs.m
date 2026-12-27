@@ -34,7 +34,7 @@ PAGE(SGListeningStatsPage) PAGE(SGLiveActivitySettingsPage) PAGE(SGLockScreenWid
 PAGE(SGNowPlayingBarSettingsPage) PAGE(SGQueueSettingsPage) PAGE(SGRAlbumSettingsPage) PAGE(SGRArtistSettingsPage)
 PAGE(SGRNavbarSettingsPage) PAGE(SGRHomeSettingsPage)
 PAGE(SGPodcastsSettingsPage) PAGE(SGLibrarySettingsPage) PAGE(SGPlaylistSettingsPage) PAGE(SGAlbumSettingsPage) PAGE(SGArtistSettingsPage)
-PAGE(SGSingSettingsPage) PAGE(SGVibrationsSettingsPage)
+PAGE(SGBookmarksPage) PAGE(SGSingSettingsPage) PAGE(SGVibrationsSettingsPage)
 UIViewController *SGRPlayerSettingsPage(NSArray *beforeControls, id onPlayer, NSArray *more) { return blank(@"SGRPlayerSettingsPage"); }
 UIViewController *SGRLyricsSettingsPage(NSString *title, NSArray<SGModSection *> *sections) { return blank(title); }
 

@@ -164,7 +164,10 @@ Shared:
     ArtistBlock/  blocked songs and tracks by blocked artists skipped as they start (ArtistSkip.x), at most 10 in a row, then
                   one plays; Block This Song in a song's menu (SongBlockMenu.x; the song is read off the menu's own rows,
                   SheetSong.swift), kept by URI and by ISRC (SGSpotifyISRC in Haptics/SpotifyISRC.m), so the
-                  recording is blocked on every album; the lists and the Blocked artists & songs page under Player (harness/artist-block)
+                  recording is blocked on every album; the lists and the Blocked artists & songs page under Player (harness/artist-block).
+                  Skipped versions, on the same page, skips songs whose title names a version on the list (Live, Remix, Sped Up, Karaoke,
+                  or a word of the listener's): only what stands in brackets or after a dash counts, as whole words (SGVersionInTitle), so
+                  "Live Forever" plays. The same 10 in a row apply
     Flags/        Spotify's remote-config flags: the provider hook, the generated table, the All flags page and the Labs page;
                   the provider pins 9.1.88's ios-reprise-liquid-glass-override.mode to default in both looks (after an All flags
                   override) and logs the server's own value once, as a force_disabled would take the glass off the redesign.
@@ -683,6 +686,9 @@ Shared:
                   Every play command passes SPTEsperantoCosmosTransport's callSingle: with the method Play (a playlist's rows
                   reach no method of the player), and one that names the song which then plays is a tapped row.
                   SGPlayPlace (SGPlace.h) starts a context at a song and second, for any caller.
+                  Saved moments (SGBookmarks.h): a place in a song or an episode kept to hear it again, from Save This Moment in the
+                  redesign's player menu or a double tap or hold in either look, listed on the Player page (BookmarksPage.m). 500 at most, the
+                  same place within 2 s once, played from 2 s before (harness/bookmarks). They are a setting, so a backup has them
                   A part of a song that repeats (SGLoop.m, from the player's ⋯ menu and the Speed and pitch panel): the first tap
                   marks where it starts, the second where it ends, the third ends it. What a tap does and when to look at
                   the position next are plain C without Spotify (SGLoopPart.h, scripts/tests/loop-part.c): no timer
@@ -1064,6 +1070,9 @@ Shared:
                   under 30 s is marked vitrine_counted, or the import would drop it as a skip), which the import reads back and
                   which adds nothing imported again. Tested on the Mac against harness/listening-stats/, the page and the recorder in the
                   simulator against its sim/
+                  On this day lists the plays of today's date in the years before, year by year (SGPlaysOnThisDay, SGTimes.m; the page is
+                  SGRecentPage.m's again). Share as a picture, on a period's page, draws its listening time, plays and first five artists
+                  and tracks on a 1080 x 1920 picture (SGStatsPicture.m), which only leaves the phone through the share sheet
                   Days in a row and the longest run of them count days of the calendar with a play (SGRunOfDays,
                   SGTimes.m), so a night when the clocks change is still one day. Today's run goes on until the day ends
     Connect/      Connect speakers on the Wi-Fi for a build signed without the multicast entitlement (Connect.h lists

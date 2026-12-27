@@ -30,9 +30,13 @@ static BOOL writeBands(NSURL *file, CGSize size, int count, CGAffineTransform tu
     [writer startWriting];
     [writer startSessionAtSourceTime:kCMTimeZero];
     for (int i = 0; i < count; i++) {
-        while (!input.readyForMoreMediaData) [NSThread sleepForTimeInterval:0.002];
+        while (!input.readyForMoreMediaData && writer.status == AVAssetWriterStatusWriting) [NSThread sleepForTimeInterval:0.002];
         CVPixelBufferRef buffer = NULL;
-        CVPixelBufferPoolCreatePixelBuffer(NULL, adaptor.pixelBufferPool, &buffer);
+        if (!adaptor.pixelBufferPool || CVPixelBufferPoolCreatePixelBuffer(NULL, adaptor.pixelBufferPool, &buffer) != kCVReturnSuccess) {
+            printf("  no frame to draw on: writer status %ld, error %ld\n", (long)writer.status, (long)writer.error.code);
+            [writer cancelWriting];
+            return NO;
+        }
         CVPixelBufferLockBaseAddress(buffer, 0);
         uint8_t *base = CVPixelBufferGetBaseAddress(buffer);
         size_t row = CVPixelBufferGetBytesPerRow(buffer);
@@ -58,10 +62,15 @@ static BOOL writeBands(NSURL *file, CGSize size, int count, CGAffineTransform tu
     return writer.status == AVAssetWriterStatusCompleted;
 }
 
+// A track holds its asset weakly, so the assets are kept to the end: without that, whether `track.asset` is still there is luck.
 static AVAssetTrack *videoOf(NSURL *file) {
+    static NSMutableArray<AVAsset *> *kept;
+    if (!kept) kept = [NSMutableArray array];
+    AVURLAsset *asset = [AVURLAsset assetWithURL:file];
+    [kept addObject:asset];
     __block AVAssetTrack *track = nil;
     dispatch_semaphore_t loaded = dispatch_semaphore_create(0);
-    [[AVURLAsset assetWithURL:file] loadTracksWithMediaType:AVMediaTypeVideo completionHandler:^(NSArray *tracks, NSError *error) {
+    [asset loadTracksWithMediaType:AVMediaTypeVideo completionHandler:^(NSArray *tracks, NSError *error) {
         track = tracks.firstObject;
         dispatch_semaphore_signal(loaded);
     }];
@@ -118,6 +127,8 @@ static CGSize shownSize(AVAssetTrack *track) {
 }
 
 int main(void) {
+    // Each line out at once, so a crash does not take the checks before it along.
+    setvbuf(stdout, NULL, _IONBF, 0);
     @autoreleasepool {
         printf("the cut\n");
         check(CGSizeEqualToSize(SGMotionClipCut(CGSizeMake(720, 1280), 0.75), CGSizeMake(720, 960)), @"a 9:16 Canvas to 3:4 keeps its width");

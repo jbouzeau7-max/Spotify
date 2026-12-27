@@ -20,6 +20,7 @@
 #import "Shared/LyricsMeanings/Meanings.h"
 #import "Shared/LyricsSources/LyricsSources.h"
 #import "Shared/Player/PlayerSettings.h"
+#import "Shared/Player/SGBookmarks.h"
 #import "Shared/Player/SleepTimer.h"
 #import "Shared/Player/SpeedPitch.h"
 #import "Shared/Sing/Sing.h"
@@ -43,7 +44,7 @@
 // Edited at each release: the main page's rows that wear "New", and the release this list ships in, which is the one
 // in version.txt. A list for another version marks nothing.
 #define SGSettingsNewVersion @"1.1.0-beta.1"
-#define SGSettingsNewPages @[@"Listening stats", @"About"]
+#define SGSettingsNewPages @[@"Player", @"Listening stats", @"About"]
 static NSString *const kNewSeenKey = @"spotifyglass.settingsNewSeen";
 static NSString *const kNewSeenVersionKey = @"spotifyglass.settingsNewSeenVersion";
 BOOL SGSettingsPageIsNew(NSString *title) {
@@ -237,9 +238,17 @@ UIViewController *SGPlayerSettingsPage(void) {
                       : SGTapActionsSettingsPage(SGRNavbarShownTabs(), ^{ SGRRefreshTabBar(); });
     });
     tabTaps.subtitle = @"On the tabs and the mini player";
+    SGModRow *bookmarks = SGPageRow(@"Saved moments", ^UIViewController *{ return SGBookmarksPage(); });
+    bookmarks.subtitle = @"Places in songs and podcasts to play again";
+    bookmarks.searchAliases = @[@"Bookmarks", @"Save this moment"];
+    bookmarks.value = ^NSString *{
+        NSUInteger kept = SGBookmarks().count;
+        return kept ? @(kept).stringValue : nil;
+    };
     SGModSection *taps = SGSection(nil, @[
         SGWithTile(SGFormerly(SGIndexedPageRow(@"Double tap the player", ^UIViewController *{ return SGGesturesSettingsPage(); }), @"Gestures"), @"hand.tap", UIColor.systemBlueColor),
         SGWithTile(tabTaps, @"hand.tap.fill", UIColor.systemBlueColor),
+        SGWithTile(bookmarks, @"bookmark.fill", UIColor.systemYellowColor),
         SGWithTile(blocked, @"person.crop.circle.badge.xmark", UIColor.systemRedColor),
     ]);
     SGModRow *remember = SGSwitchRow(@"Remember Speed & Pitch", @"Keeps them when Spotify restarts", SGKeyRememberSpeedPitch);

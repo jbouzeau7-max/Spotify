@@ -6,6 +6,7 @@
 //                             pitch, reverb and Pitch follows speed, as on Spotify's sheet (issue #14)
 //     Repeat from Here        a part of the song over and over: a tap at its start, one at its end (Repeat to Here) and
 //                             one to stop (SGLoop.h), left out where Spotify lets nobody move in what plays
+//     Save This Moment        the place now, kept on the Saved moments page (SGBookmarks.h)
 //     Karaoke                 opens its switch and its levels in a popover from the ⋯ (issue #601, KaraokePanel.h), shown
 //                             only while it can run on what plays (SGSingMenuOffered)
 //     Sleep Timer             the mod's sleep timer submenu (5m–1h, End of Chapter on episodes with chapters,
@@ -30,6 +31,8 @@
 #import "Shared/Player/KaraokePanel.h"
 #import "Shared/Player/PlayerState.h"
 #import "Shared/Player/PodcastChapters.h"
+#import "Shared/Player/SGBookmarks.h"
+#import "Shared/Player/SGFollowing.h"
 #import "Shared/Player/SGLoop.h"
 #import "Shared/Player/SleepTimer.h"
 #import "Shared/Player/SpeedPitch.h"
@@ -692,10 +695,22 @@ static UIAction *loopItem(void) {
     return item;
 }
 
+static UIAction *bookmarkItem(void) {
+    NSDictionary *now = SGBookmarkNow();
+    if (!now) return nil;
+    // The place is read again at the tap, as the song has played on.
+    UIAction *item = [UIAction actionWithTitle:SGL(@"Save This Moment") image:symbol(@"bookmark") identifier:nil
+                                       handler:^(__unused UIAction *action) { SGSaveBookmark(); }];
+    item.subtitle = SGPlaceTime([now[SGBookmarkSeconds] doubleValue]);
+    return item;
+}
+
 static NSArray<UIMenuElement *> *playerItems(UIView *more) {
     NSMutableArray<UIMenuElement *> *items = [NSMutableArray arrayWithObject:soundMenu(more)];
     UIAction *loop = loopItem();
     if (loop) [items addObject:loop];
+    UIAction *bookmark = bookmarkItem();
+    if (bookmark) [items addObject:bookmark];
     UIAction *karaoke = karaokeItem(more);
     if (karaoke) [items addObject:karaoke];
     [items addObject:sleepTimerMenu()];

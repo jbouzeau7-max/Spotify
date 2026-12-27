@@ -1,6 +1,7 @@
 #!/bin/sh
 # build.sh: builds check.m against this checkout's LyricsHook.x and the walk behind it as a Mac Catalyst binary and
 # runs it, so no simulator, no Spotify and no network is needed.
+# alone: it plays replies back at the times a phone logged, to a tenth of a second
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 SRC=$(cd "$HERE/../../tweak/Sources" && pwd)

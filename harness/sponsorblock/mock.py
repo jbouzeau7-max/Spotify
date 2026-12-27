@@ -15,6 +15,7 @@ import json
 import sys
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from socketserver import TCPServer
 from urllib.parse import parse_qs, urlsplit
 
 REFUSALS = {
@@ -95,7 +96,14 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+class Server(ThreadingHTTPServer):
+    def server_bind(self):
+        # Without HTTPServer's own, which asks for the name of 127.0.0.1: some Macs take seconds to say that it has none.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address
+
+
 port = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 0
-server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+server = Server(("127.0.0.1", port), Handler)
 print(server.server_port, flush=True)
 server.serve_forever()

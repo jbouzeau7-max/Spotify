@@ -51,6 +51,10 @@ int main(int argc, char **argv) {
 
         NSMutableArray<NSString *> *keys = [NSMutableArray arrayWithCapacity:SGFlagCount];
         for (NSUInteger i = 0; i < SGFlagCount; i++) [keys addObject:@(SGFlagTable[i].key)];
+        // A checkout without a table has these to ask for all the same.
+        for (NSString *key in @[@"ios-account-switching.is_enabled", @"ios-account-switching.max_accounts", @"ios-feature-adonappopen.enabled", kSearchVideos]) {
+            if (![keys containsObject:key]) [keys addObject:key];
+        }
 
         // Every answer, for the check after the passes; this first pass also reads what is read once.
         NSMutableDictionary<NSString *, id> *answers = [NSMutableDictionary dictionary];

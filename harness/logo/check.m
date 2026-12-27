@@ -34,11 +34,15 @@ static CGImageRef newPicture(size_t width, size_t height, UIColor *paper, UIColo
     return image;
 }
 
+// Whether the last picture made here was written.
+static BOOL written;
+
 static NSURL *made(NSString *name, UTType *type, NSArray *images, NSDictionary *each) {
     NSURL *url = [folder URLByAppendingPathComponent:name];
     CGImageDestinationRef d = CGImageDestinationCreateWithURL((__bridge CFURLRef)url, (__bridge CFStringRef)type.identifier, images.count, NULL);
     for (id image in images) CGImageDestinationAddImage(d, (__bridge CGImageRef)image, (__bridge CFDictionaryRef)each);
-    if (!d || !CGImageDestinationFinalize(d)) printf("could not write %s\n", name.UTF8String);
+    written = d && CGImageDestinationFinalize(d);
+    if (!written) printf("could not write %s\n", name.UTF8String);
     if (d) CFRelease(d);
     return url;
 }
@@ -173,7 +177,13 @@ static void checkMoving(void) {
     for (NSArray *kind in @[@[@"moving.png", UTTypePNG, apng], @[@"moving.heics", [UTType typeWithIdentifier:@"public.heics"], heics]]) {
         SGRLogoFiles *other = files([kind[0] stringByDeletingPathExtension]);
         [other remove];
-        SGRLogoFault fault = SGRLogoImport(made(kind[0], kind[1], frames(4, NO, nil), kind[2]), other, never);
+        NSURL *file = made(kind[0], kind[1], frames(4, NO, nil), kind[2]);
+        // A virtual Mac has no encoder for it, so there is no such picture to read there.
+        if (!written && kind[2] == heics) {
+            printf("--   NOT CHECKED: %s, which this Mac cannot make\n", [kind[0] UTF8String]);
+            continue;
+        }
+        SGRLogoFault fault = SGRLogoImport(file, other, never);
         logo = SGRLogoMake(other, SGRLogoPlainLook, nil);
         expect(!fault && logo.frames.delays.count == 4 && fabs(total(logo) - 0.4) < 0.01 && logo.clear, [NSString stringWithFormat:@"%@ moves and keeps its see-through parts", kind[0]]);
     }

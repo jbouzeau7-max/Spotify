@@ -11,7 +11,8 @@
 #   scripts/check-harnesses.sh --build-only    both, and only a compile or link that fails counts; a harness that builds
 #                                              and then fails is only named (CI, whose Intel Mac runs no arm64 program)
 #   scripts/check-harnesses.sh --list          prints the two lists and runs nothing
-# JOBS says how many run at once (3). The log of each goes to build/<script>.log beside it, and the log of one that fails
+# JOBS says how many run at once (3). A script with a line `# alone: <why>` runs after them, by itself: it measures time, which
+# a busy Mac stretches. The log of each goes to build/<script>.log beside it, and the log of one that fails
 # also to out/harness-failed/, where the next run does not overwrite it.
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -122,7 +123,8 @@ one() {
 }
 export -f one
 
-printf '%s\n' "${scripts[@]}" | xargs -n 1 -P "${JOBS:-3}" bash -c 'one "$0"'
+grep -L '^# alone: ' "${scripts[@]}" | xargs -n 1 -P "${JOBS:-3}" bash -c '[ "$0" = bash ] || one "$0"'
+grep -l '^# alone: ' "${scripts[@]}" | xargs -n 1 bash -c '[ "$0" = bash ] || one "$0"'
 
 if [ -s "$HARNESS_WORK/failed" ]; then
     echo "check-harnesses: $(wc -l < "$HARNESS_WORK/failed" | tr -d ' ') of ${#scripts[@]} failed" >&2

@@ -5,6 +5,7 @@
 #   ./build.sh thread     build/audio-effects-thread, under ThreadSanitizer
 #   ./build.sh address    build/audio-effects-address, under AddressSanitizer
 #   ./build.sh route      build/route-check, the corrections remembered per output (route.m)
+# alone: a script that never ends has to be stopped in time
 set -e
 cd "$(dirname "$0")"
 if [ -z "$1" ] || [ "$1" = route ]; then

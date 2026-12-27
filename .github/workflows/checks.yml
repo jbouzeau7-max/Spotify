@@ -144,6 +144,19 @@ jobs:
         if: ${{ !cancelled() }}
         run: ./scripts/check-harnesses.sh --apps
 
+      # The mod's own pages with made-up songs, opened in a simulator: one that closes fails the job, and the pictures are kept
+      # for a look.
+      - name: The new pages open
+        if: ${{ !cancelled() }}
+        run: ./scripts/page-pictures.sh
+
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: pages
+          path: out/pages/
+          retention-days: 7
+
       - name: The whole log of each that failed
         if: ${{ failure() }}
         run: |

@@ -14,6 +14,7 @@
 // recent (some days of plays with addresses, for Recently played), long (20,000 of them over three years), off and on (Record plays),
 // open (Recently played pushed, and how long until its rows are drawn), far (to the middle of the list), appear (the page on top comes on screen again),
 // zone (the phone is in Tokyo now), voice (what VoiceOver says of the rows in sight), tell (a play recorded while it is open).
+// share (Share as a picture on the period's page on top; the file is tmp/Vitrine.png, scripts/page-pictures.sh copies it).
 // big (200,000 plays over ten years, of 9,000 songs) goes before the page is built, as erase, seed, history and young do.
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
@@ -324,6 +325,12 @@ static NSArray<NSString *> *goesFirst(void) { return @[@"erase", @"seed", @"hist
         [picker sendActionsForControlEvents:UIControlEventValueChanged];
     } else if ([verb isEqualToString:@"show"]) {
         [table scrollToRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:value.integerValue] atScrollPosition:UITableViewScrollPositionTop animated:NO];
+    } else if ([verb isEqualToString:@"share"]) {
+        // Share as a picture, on a period's page: the file it draws is Vitrine.png in tmp.
+        SEL share = NSSelectorFromString(@"share");
+        UIViewController *top = self.nav.topViewController;
+        if ([top respondsToSelector:share]) ((void (*)(id, SEL))[top methodForSelector:share])(top, share);
+        else NSLog(@"[harness] no page to share");
     } else if ([verb isEqualToString:@"pop"]) {
         [self.nav popViewControllerAnimated:YES];
     } else if ([verb isEqualToString:@"bottom"]) {

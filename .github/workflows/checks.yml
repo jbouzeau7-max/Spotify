@@ -131,6 +131,15 @@ jobs:
       - name: Harnesses run
         run: ./scripts/check-harnesses.sh
 
+      # motion crashed once in three runs (SIGTRAP). Taken out again once it is known why.
+      - name: The moving artwork, 45 times
+        if: ${{ !cancelled() }}
+        run: |
+          cd harness/motion && ./build.sh > /dev/null 2>&1 || true
+          seq 45 | xargs -n 1 -P 3 sh -c 'mkdir -p "build/run$0/build" && cd "build/run$0" && ../motion > log 2>&1; code=$?; [ $code = 0 ] || { echo "run $0 ends with $code"; tail -4 log; }'
+          sleep 10
+          ls ~/Library/Logs/DiagnosticReports | grep -q motion && exit 1 || true
+
       - name: Simulator harnesses build
         if: ${{ !cancelled() }}
         run: ./scripts/check-harnesses.sh --apps
@@ -141,4 +150,9 @@ jobs:
           for log in out/harness-failed/*.log; do
               [ -f "$log" ] || continue
               echo "::group::$log"; cat "$log"; echo "::endgroup::"
+          done
+          # Where one crashed: why, and what the thread that did was in.
+          for report in ~/Library/Logs/DiagnosticReports/*.ips; do
+              [ -f "$report" ] || continue
+              echo "::group::$report"; python3 scripts/crash-report.py "$report"; echo "::endgroup::"
           done

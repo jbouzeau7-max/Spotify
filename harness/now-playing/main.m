@@ -197,7 +197,8 @@ static void newRate(BOOL lyrics) {
     check([sg_system[MPNowPlayingInfoPropertyPlaybackRate] doubleValue] == 8 && fabs(systemElapsed() - expected) < 0.2,
           [NSString stringWithFormat:@"the new rate is sent, from %.2f s", systemElapsed()]);
     if (lyrics) {
-        runFor(1);
+        // Looked for as it comes: it is let go again at 65 s, which at this rate is little more than a second on.
+        for (int looks = 0; looks < 20 && ![sg_system[MPMediaItemPropertyArtist] isEqual:@"Later"]; looks++) runFor(0.05);
         check([sg_system[MPMediaItemPropertyArtist] isEqual:@"Later"], @"and the line 3.5 s on is up within a second");
     }
     NSUInteger sets = sg_sets;

@@ -119,6 +119,15 @@ jobs:
       - name: Install ffmpeg
         run: brew install ffmpeg
 
+      # macOS lets the timers of a program in the background run late, on this virtual Mac by a tenth of a second and more.
+      # Some harnesses compare times closer than that.
+      - name: Timers on time
+        run: |
+          sysctl -a 2>/dev/null | grep -i coalesc || true
+          for name in kern.timer.coalescing_enabled kern.timer_coalescing_enabled; do
+              if sysctl -n "$name" > /dev/null 2>&1; then sudo sysctl -w "$name=0" || true; fi
+          done
+
       - name: Harnesses run
         run: ./scripts/check-harnesses.sh
 

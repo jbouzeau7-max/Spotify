@@ -65,6 +65,7 @@ static void update(void) {
         sg_timer = nil;
         save();
     } else if (!sg_timer) {
+        // repeats: the silence is left out on the audio thread, which may post nothing; ends when the episode pauses or ends, or the switch goes off
         sg_timer = [NSTimer timerWithTimeInterval:1 repeats:YES block:^(NSTimer *timer) {
             tell();
             update();

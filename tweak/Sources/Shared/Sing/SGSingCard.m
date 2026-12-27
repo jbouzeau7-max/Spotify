@@ -269,19 +269,30 @@ static CGFloat height(float rms) {
     _card.frame = CGRectMake(sides.left + side, 12, width - 2 * side, cardHeight);
     _stops.frame = CGRectMake(sides.left + side, CGRectGetMaxY(_card.frame) + 12, width - 2 * side, stopsHeight);
     CGFloat inner = _card.bounds.size.width, textWidth = inner - 2 * kInset - kColumn - 12;
-    _column.frame = CGRectMake(inner - kInset - kColumn, kInset, kColumn, cardHeight - 2 * kInset);
+    // The level's column stands at the end of a line, so on the left in Arabic and Hebrew.
+    BOOL rtl = [self rightToLeft];
+    CGFloat (^leading)(CGFloat) = ^CGFloat(CGFloat size) { return rtl ? inner - kInset - size : kInset; };
+    _column.frame = CGRectMake(rtl ? kInset : inner - kInset - kColumn, kInset, kColumn, cardHeight - 2 * kInset);
     CGFloat y = kInset + 2;
     for (UIView *label in @[_title, _artist, _state]) {
         CGFloat lineHeight = [(UIFont *)[label valueForKey:@"font"] lineHeight];
-        label.frame = CGRectMake(kInset, y, textWidth, lineHeight);
+        label.frame = CGRectMake(leading(textWidth), y, textWidth, lineHeight);
         y += lineHeight + (label == _artist ? 6 : 1);
     }
-    _play.frame = CGRectMake(kInset, cardHeight - kInset - 48, 48, 48);
+    _play.frame = CGRectMake(leading(48), cardHeight - kInset - 48, 48, 48);
     SGShapeGlass(SGGlassFor(_play, @selector(addSubview:)), 24, YES);
-    _graph.frame = CGRectMake(0, y + 8, inner - kInset - kColumn - 6, CGRectGetMinY(_play.frame) - y - 16);
+    // Turned over with the rest: what is sung now is always the end under the column.
+    CGSize graph = CGSizeMake(inner - kInset - kColumn - 6, CGRectGetMinY(_play.frame) - y - 16);
+    _graph.transform = CGAffineTransformMakeScale(rtl ? -1 : 1, 1);
+    _graph.bounds = (CGRect){CGPointZero, graph};
+    _graph.center = CGPointMake(rtl ? inner - graph.width / 2 : graph.width / 2, y + 8 + graph.height / 2);
     for (CAShapeLayer *line in @[_rest, _vocals]) line.frame = _graph.bounds;
     _graph.layer.mask.frame = _graph.bounds;
     [self drawLines:NO];
+}
+
+- (BOOL)rightToLeft {
+    return self.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
 }
 
 - (void)didMoveToWindow {
@@ -297,6 +308,7 @@ static CGFloat height(float rms) {
 - (void)startTimer {
     if (_timer || !self.window) return;
     __weak typeof(self) weakSelf = self;
+    // repeats: the levels come from the audio thread, which may post nothing; ends when the card leaves its window or Spotify leaves the front
     _timer = [NSTimer timerWithTimeInterval:kPoll repeats:YES block:^(NSTimer *timer) { [weakSelf tick]; }];
     _timer.tolerance = kPoll / 10;
     [NSRunLoop.mainRunLoop addTimer:_timer forMode:NSRunLoopCommonModes];
@@ -349,7 +361,9 @@ static CGFloat height(float rms) {
     _song.accessibilityValue = [NSString stringWithFormat:SGL(@"Karaoke: %@. Vocals: %@"), SGSingStatusText(), SGSingLevelText(level)];
     _song.accessibilityHint = SGSingStatusDetail() ? SGL(@"Double-tap for more about Karaoke's state.") : nil;
     _song.accessibilityTraits = SGSingStatusDetail() ? UIAccessibilityTraitButton : UIAccessibilityTraitStaticText;
-    _song.accessibilityFrameInContainerSpace = CGRectMake(0, 0, CGRectGetMinX(_column.frame), CGRectGetMinY(_play.frame));
+    CGFloat start = [self rightToLeft] ? CGRectGetMaxX(_column.frame) : 0;
+    CGFloat end = [self rightToLeft] ? _card.bounds.size.width : CGRectGetMinX(_column.frame);
+    _song.accessibilityFrameInContainerSpace = CGRectMake(start, 0, end - start, CGRectGetMinY(_play.frame));
 }
 
 - (void)tick {
@@ -457,7 +471,8 @@ static CGFloat height(float rms) {
 
 - (void)stateTapped:(UITapGestureRecognizer *)tap {
     CGPoint at = [tap locationInView:_card];
-    if (at.y > CGRectGetMaxY(_state.frame) + 8 || at.x > CGRectGetMinX(_column.frame)) return;
+    BOOL overText = [self rightToLeft] ? at.x >= CGRectGetMaxX(_column.frame) : at.x <= CGRectGetMinX(_column.frame);
+    if (at.y > CGRectGetMaxY(_state.frame) + 8 || !overText) return;
     [self explainState];
 }
 

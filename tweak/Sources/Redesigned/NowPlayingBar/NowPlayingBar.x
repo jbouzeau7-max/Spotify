@@ -645,6 +645,7 @@ static void restyleCardContent(UIView *card, BOOL nativeDuration) {
     if (changed) {
         self.until = CACurrentMediaTime() + MAX(0.85, UIView.inheritedAnimationDuration + 0.2);
         if (!self.link) {
+            // repeats: the progress bar follows a card that Core Animation has on its way; ends when that animation is over (until)
             self.link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick:)];
             self.link.preferredFrameRateRange = CAFrameRateRangeMake(80, 120, 120);
             [self.link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];

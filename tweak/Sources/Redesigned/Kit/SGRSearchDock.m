@@ -24,6 +24,16 @@ static CGFloat keyboardOverlap(UIWindow *window) {
     return SGRSearchKeyboardOverlap(window, [window convertRect:sg_keyboardFrame fromCoordinateSpace:window.screen.coordinateSpace]);
 }
 
+static BOOL rightToLeft(UIView *view) {
+    return view.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
+}
+
+// `frame` on the other side of `box`.
+static CGRect mirroredIn(CGRect frame, CGRect box) {
+    frame.origin.x = CGRectGetMinX(box) + CGRectGetMaxX(box) - CGRectGetMaxX(frame);
+    return frame;
+}
+
 CGRect SGRSearchParkedSlot(UIWindow *window, CGRect last) {
     if (!window) return CGRectNull;
     CGRect slot = SGRSearchTabBarSlot(window);
@@ -277,8 +287,11 @@ void SGRLayoutSearchPullHint(UIView *hint, UIImageView *glyph, UILabel *label, C
     hint.frame = frame;
     SGRStyleSearchPullHint(hint, paneKey, dimKey);
     CGFloat width = CGRectGetWidth(frame), height = CGRectGetHeight(frame);
-    glyph.frame = CGRectMake(expanded ? 0 : (width - 48) / 2, 0, 48, height);
-    label.frame = CGRectMake(42, 0, MAX(0, width - 54), height);
+    // The glyph leads, as the field's own does: from the right in Arabic and Hebrew.
+    BOOL rtl = rightToLeft(hint);
+    CGFloat labelWidth = MAX(0, width - 54);
+    glyph.frame = CGRectMake(!expanded ? (width - 48) / 2 : rtl ? width - 48 : 0, 0, 48, height);
+    label.frame = CGRectMake(rtl ? width - 42 - labelWidth : 42, 0, labelWidth, height);
     label.alpha = expanded ? 1 : 0;
 }
 
@@ -300,18 +313,22 @@ static void stylePane(UIView *host, const void *paneKey, const void *dimKey) {
     CGFloat width = CGRectGetWidth(self.bounds);
     CGFloat capsuleWidth = self.pullEntering && self.pullStartWidth > 0 ? MIN(width, self.pullStartWidth) : MAX(0, width - (_closeSeparated ? kHeight + kGap : 0));
     CGRect capsuleFrame = CGRectMake(self.pullEntering ? (width-capsuleWidth)/2 : 0, 0, capsuleWidth, kHeight);
-    CGRect parkedClose = CGRectNull;
+    CGRect parkedClose = CGRectNull, box = self.bounds;
     if (self.keyboardParked && self.window) {
         CGRect slot = [self convertRect:[self playlistParkedSlot] fromView:self.window];
         if (!CGRectIsNull(slot) && CGRectGetWidth(slot) > kHeight+kGap+80) {
             capsuleFrame = CGRectMake(CGRectGetMinX(slot), 0, CGRectGetWidth(slot)-kHeight-kGap, kHeight);
             parkedClose = CGRectMake(CGRectGetMaxX(slot)-kHeight, 0, kHeight, kHeight);
+            box = slot;
         }
     }
-    _capsule.frame = capsuleFrame;
     CGFloat diameter = _closeSeparated ? kHeight : 34;
     CGFloat x = _closeSeparated ? width - kHeight : (width - diameter) / 2;
-    _close.frame = CGRectIsNull(parkedClose) ? CGRectMake(x, (kHeight - diameter) / 2, diameter, diameter) : parkedClose;
+    CGRect closeFrame = CGRectIsNull(parkedClose) ? CGRectMake(x, (kHeight - diameter) / 2, diameter, diameter) : parkedClose;
+    // The close button ends the line, so it stands on the left of the field in Arabic and Hebrew.
+    BOOL rtl = rightToLeft(self);
+    _capsule.frame = rtl ? mirroredIn(capsuleFrame, box) : capsuleFrame;
+    _close.frame = rtl ? mirroredIn(closeFrame, box) : closeFrame;
     _field.frame = CGRectInset(_capsule.bounds, 12, 0);
     stylePane(_capsule, &kFieldPane, &kFieldDim);
     stylePane(_close, &kClosePane, &kCloseDim);

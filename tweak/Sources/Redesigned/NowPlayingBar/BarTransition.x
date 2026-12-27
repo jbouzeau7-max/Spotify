@@ -186,6 +186,7 @@ static void startWatch(void);
     startWatch();
     self.born = CACurrentMediaTime();
     if (self.hideRealBar) [self hideReal];
+    // repeats: the glass follows a picture that Spotify animates; ends when the picture is gone, 30 s at the latest
     self.link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick:)];
     // Uncapped, or the player's 120 Hz transitions are dragged down to 60 with it (AGENTS.md).
     self.link.preferredFrameRateRange = CAFrameRateRangeMake(80, 120, 120);

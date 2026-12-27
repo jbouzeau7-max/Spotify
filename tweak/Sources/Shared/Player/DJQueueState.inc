@@ -572,6 +572,13 @@ static void clearSavedSession(void) {
     SGPrefsWriteUnmemoized(^{ [NSUserDefaults.standardUserDefaults removeObjectForKey:SGKeyDJQueueSession]; });
 }
 
+// The session the last launch left, nil when another account left it: its songs would go into this one's queue. One from
+// before the account was kept with it counts as this one's.
+static NSDictionary *savedSession(void) {
+    NSDictionary *saved = [NSUserDefaults.standardUserDefaults dictionaryForKey:SGKeyDJQueueSession];
+    return saved[@"account"] && ![saved[@"account"] isEqual:SGAccount()] ? nil : saved;
+}
+
 
 static NSArray<NSString *> *lastOf(id<NSFastEnumeration> uids) {
     NSMutableArray<NSString *> *all = [NSMutableArray array];
@@ -595,10 +602,11 @@ static SPTPlayerTrack *queuedCopyOf(SPTPlayerTrack *track, SPTPlayerState *state
 
 static void saveSession(void) {
     SPTPlayerState *state = SGPlayerState();
-    if (!sDJActive || !sAheadContext || !isDJSession(state) || !state.track.UID.length) return;
+    if (!sDJActive || !sAheadContext || !isDJSession(state) || !state.track.UID.length || !SGAccount()) return;
     NSMutableArray<NSString *> *played = [NSMutableArray arrayWithArray:sPlayedBefore.allObjects];
     for (SPTPlayerTrack *t in sPlayed) if (t.UID.length) [played addObject:baseUID(t.UID)];
     NSDictionary *session = @{
+        @"account": SGAccount(),
         @"context": SGURIString(sAheadContext) ?: @"",
         @"savedAt": @([NSDate date].timeIntervalSince1970),
         @"currentUID": state.track.UID,
@@ -621,12 +629,12 @@ static void saveSession(void) {
 }
 
 // Once per launch, whatever plays: the songs the user had queued by hand and moved among the DJ's go back in the core's queue,
-// which was saved without them.
+// which was saved without them. Not before it is known whose queue that is.
 static void queueMovedBefore(void) {
     static BOOL done;
-    if (done) return;
+    if (done || !SGAccount()) return;
     done = YES;
-    id saved = [NSUserDefaults.standardUserDefaults dictionaryForKey:SGKeyDJQueueSession][@"moved"];
+    id saved = savedSession()[@"moved"];
     sMovedBefore = lastOf([saved isKindOfClass:NSArray.class] ? saved : @[]);
     Class trackClass = NSClassFromString(@"SPTPlayerTrack");
     if (!sMovedBefore.count || ![trackClass respondsToSelector:@selector(trackWithURI:andUID:)]) return;
@@ -639,7 +647,7 @@ static void queueMovedBefore(void) {
         }
         if (!queueByHand(songs)) return;
         sMovedBefore = nil;
-        NSMutableDictionary *session = [[NSUserDefaults.standardUserDefaults dictionaryForKey:SGKeyDJQueueSession] mutableCopy];
+        NSMutableDictionary *session = [savedSession() mutableCopy];
         if (!session) return;
         session[@"moved"] = movedURIs();
         sSavedLine = nil;
@@ -651,10 +659,10 @@ static void queueMovedBefore(void) {
 // same as the item saved at shutdown. Identical playlist URIs are NOT session IDs.
 static void restoreSession(SPTPlayerState *state) {
     static BOOL done;
-    if (done || !isDJSession(state) || !state.track.UID.length) return;
+    if (done || !isDJSession(state) || !state.track.UID.length || !SGAccount()) return;
     done = YES;
     queueMovedBefore();
-    NSDictionary *saved = [NSUserDefaults.standardUserDefaults dictionaryForKey:SGKeyDJQueueSession];
+    NSDictionary *saved = savedSession();
     if (!saved) return;
     NSString *context = SGURIString(state.contextURI);
     NSTimeInterval savedAt = [saved[@"savedAt"] respondsToSelector:@selector(doubleValue)] ? [saved[@"savedAt"] doubleValue] : 0;

@@ -807,6 +807,7 @@ static void moveLines(NSTimeInterval delay, void (^place)(void), void (^done)(vo
                       : UIApplication.sharedApplication.applicationState != UIApplicationStateActive ? @"stops: the app is not active" : nil;
     [self tellLink:refused ?: @"runs"];
     if (refused) return;
+    // repeats: the words follow the song frame by frame; ends when the page leaves its window, the player closes or moves, or Spotify leaves the front; paused while nothing moves
     _link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick)];
     _link.preferredFrameRateRange = CAFrameRateRangeMake(80, 120, 120);
     _stirredAt = CACurrentMediaTime();
@@ -830,6 +831,7 @@ static void moveLines(NSTimeInterval delay, void (^place)(void), void (^done)(vo
 - (void)calmDown {
     _link.paused = YES;
     __weak typeof(self) weakSelf = self;
+    // repeats: the player reports no position as a song plays on to its next line; ends when the next line is about to move, or the link goes
     _poll = [NSTimer timerWithTimeInterval:0.2 repeats:YES block:^(NSTimer *timer) { [weakSelf tick]; }];
     _poll.tolerance = 0.05;
     [NSRunLoop.mainRunLoop addTimer:_poll forMode:NSRunLoopCommonModes];

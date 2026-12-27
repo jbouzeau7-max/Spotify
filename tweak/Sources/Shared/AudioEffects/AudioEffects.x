@@ -601,6 +601,7 @@ static BOOL applyMaster(void) {
         atomic_store(&sg_engine, engine);
         // A source comes up suspended; setTending below is what starts it.
         sg_tendTimer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, applyQueue());
+        // repeats: the engine runs on the audio thread, which may post nothing; ends when the effects are switched off (suspended, setTending)
         dispatch_source_set_timer(sg_tendTimer, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), NSEC_PER_SEC, NSEC_PER_SEC / 4);
         dispatch_source_set_event_handler(sg_tendTimer, ^{
             tend();

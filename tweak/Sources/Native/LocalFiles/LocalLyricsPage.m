@@ -131,6 +131,7 @@ static UILabel *label(UIFontTextStyle style, UIFontWeight weight, CGFloat size, 
 - (void)startTimer {
     [_timer invalidate];
     __weak typeof(self) weakSelf = self;
+    // repeats: the player reports no position as a song plays on; ends when the page is left or Spotify leaves the front
     _timer = [NSTimer timerWithTimeInterval:kTick repeats:YES block:^(NSTimer *timer) { [weakSelf tick]; }];
     _timer.tolerance = kTick / 10;
     // Common modes, so the line still moves on while the lines are dragged.

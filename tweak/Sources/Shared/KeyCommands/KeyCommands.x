@@ -16,9 +16,9 @@ static BOOL typing(UIViewController *root) {
 
 - (NSArray<UIKeyCommand *> *)keyCommands {
     NSArray<UIKeyCommand *> *theirs = %orig ?: @[];
-    UIKeyCommand *play = [UIKeyCommand commandWithTitle:@"Play/Pause" image:nil action:@selector(sg_playPause) input:@" " modifierFlags:0 propertyList:nil];
-    UIKeyCommand *next = [UIKeyCommand commandWithTitle:@"Next Track" image:nil action:@selector(sg_next) input:UIKeyInputRightArrow modifierFlags:UIKeyModifierCommand propertyList:nil];
-    UIKeyCommand *previous = [UIKeyCommand commandWithTitle:@"Previous Track" image:nil action:@selector(sg_previous) input:UIKeyInputLeftArrow modifierFlags:UIKeyModifierCommand propertyList:nil];
+    UIKeyCommand *play = [UIKeyCommand commandWithTitle:SGL(@"Play or pause") image:nil action:@selector(sg_playPause) input:@" " modifierFlags:0 propertyList:nil];
+    UIKeyCommand *next = [UIKeyCommand commandWithTitle:SGL(@"Next track") image:nil action:@selector(sg_next) input:UIKeyInputRightArrow modifierFlags:UIKeyModifierCommand propertyList:nil];
+    UIKeyCommand *previous = [UIKeyCommand commandWithTitle:SGL(@"Previous track") image:nil action:@selector(sg_previous) input:UIKeyInputLeftArrow modifierFlags:UIKeyModifierCommand propertyList:nil];
     return [theirs arrayByAddingObjectsFromArray:@[play, next, previous]];
 }
 

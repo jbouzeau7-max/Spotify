@@ -1100,6 +1100,7 @@ static void updateChecking(void) {
         return;
     }
     uint64_t every = (uint64_t)(kCheckEvery * NSEC_PER_SEC);
+    // repeats: an output that has gone quiet posts nothing; ends when one output is left (suspended)
     dispatch_source_set_timer(timer, dispatch_time(DISPATCH_TIME_NOW, (int64_t)every), every, NSEC_PER_SEC / 10);
     dispatch_resume(timer);
 }

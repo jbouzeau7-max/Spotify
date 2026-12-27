@@ -1844,6 +1844,7 @@ static void tick(void) {
 
 static void watch(void) {
     if (sg_watch) return;
+    // repeats: the engine runs on the audio thread, which may post nothing; ends when Karaoke is off and its lead is let go
     sg_watch = [NSTimer scheduledTimerWithTimeInterval:kWatchEvery repeats:YES block:^(NSTimer *timer) { tick(); }];
     sg_watch.tolerance = kWatchEvery / 10;
     tick();

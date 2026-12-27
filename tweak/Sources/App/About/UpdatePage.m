@@ -221,6 +221,7 @@ static NSArray<SGUpdateRelease *> *releasesToShow(void) {
     // Only the status reads out on the right, and only it moves on its own while the page is open;
     // it is written into the cell so that a reload never lands under a tap.
     [_ticker invalidate];
+    // repeats: the updater posts nothing as a check or a download moves on; ends when the page is left
     _ticker = [NSTimer scheduledTimerWithTimeInterval:1 target:self selector:@selector(readStatus) userInfo:nil repeats:YES];
     _ticker.tolerance = 0.1;
 }

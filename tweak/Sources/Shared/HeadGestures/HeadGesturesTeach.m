@@ -189,6 +189,7 @@ static BOOL headOffset(double *pitch, double *yaw) {
     if (_link) return;
     SGHeadMotionListen(@"teaching", ^(CMDeviceMotion *motion) { headMoved(motion); });
     _lastFrame = 0;
+    // repeats: the dot eases towards the head frame by frame; ends when the last gesture is taught or the sheet is left
     _link = [CADisplayLink displayLinkWithTarget:self selector:@selector(frame:)];
     _link.preferredFrameRateRange = CAFrameRateRangeMake(30, 120, 60);   // a 60 Hz cap would hold other 120 Hz motion on screen to 60
     [_link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];

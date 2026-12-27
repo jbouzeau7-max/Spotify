@@ -2110,6 +2110,7 @@ static SGRRollRadius *sg_rollRadius;
 - (void)followUntilSettled:(dispatch_block_t)completion {
     _completion = [completion copy];
     for (UIView *mask in _masks) [mask.layer removeAnimationForKey:@"cornerRadius"];
+    // repeats: the corners follow a width that Core Animation has on its way; ends when the masks have no animation left or the bar leaves its window
     _link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick)];
     _link.preferredFrameRateRange = CAFrameRateRangeMake(60, 120, 120);
     [_link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];

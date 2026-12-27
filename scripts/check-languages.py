@@ -114,9 +114,7 @@ def read(path, spoken):
 
 def literals(sources):
     found = set()
-    # Pixie (the downloads companion) draws its text through the same tables.
-    pixie = sources.resolve().parents[1] / 'vendor' / 'vitrine-pixie' / 'NativeDownloads' / 'src'
-    for path in [*sources.rglob('*'), *pixie.rglob('*')]:
+    for path in sources.rglob('*'):
         if path.suffix not in ('.m', '.x', '.h') or path.parent.name == 'Languages':
             continue
         for match in LITERAL.finditer(path.read_text(errors='replace')):

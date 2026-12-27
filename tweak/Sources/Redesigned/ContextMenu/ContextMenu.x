@@ -1209,6 +1209,7 @@ static BOOL spotifyTimerRuns(void) {
     CFTimeInterval started = CACurrentMediaTime();
     // The poll holds the session: Spotify takes its card down before it presents song credits, and with it went the
     // session, so a page that came late was never shown.
+    // repeats: Spotify tells nobody when a page has its rows; ends when the page is read, is no menu, or kPageWait is over
     // timer: exact (a 0.1 s poll for the page sheet, which the user waits to see; it ends when the page is read or after kPageWait)
     _pagePoll = [NSTimer timerWithTimeInterval:kRowsPoll repeats:YES block:^(NSTimer *timer) {
         if (!self->_page) {
@@ -1917,6 +1918,7 @@ static void rememberPage(NSString *kind) {
     __weak SGRMenuSession *weakSelf = self;
     CFTimeInterval started = CACurrentMediaTime();
     // In the common modes, so a scroll through the menu does not hold the rows back.
+    // repeats: Spotify tells nobody when its sheet has its rows; ends when they are read, the menu ends, or kQuickWait is over
     // timer: exact (a 0.1 s poll for the menu's rows, which the user waits to see; it ends when they are read or the menu ends)
     _poll = [NSTimer timerWithTimeInterval:kRowsPoll repeats:YES block:^(NSTimer *timer) {
         SGRMenuSession *session = weakSelf;
@@ -2007,6 +2009,7 @@ static void rememberPage(NSString *kind) {
     [self readNativePlaySlots];
     __weak SGRMenuSession *weakSelf = self;
     CFTimeInterval until = CACurrentMediaTime() + 2.0;
+    // repeats: Spotify builds the preview buttons after its table and tells nobody; ends when 2 s are over or the menu ends
     _nativePlayPoll = [NSTimer timerWithTimeInterval:0.1 repeats:YES block:^(NSTimer *timer) {
         SGRMenuSession *session = weakSelf;
         if (!session || session.ended || session.revealed || !session->_table.window || CACurrentMediaTime() >= until) {
@@ -2593,7 +2596,7 @@ void SGRWatchLegacyLibraryCreateDropdown(UIView *source) {
     SGRSystemMenuWatch(source, nil, nil);
     SGRMenuFront *front = objc_getAssociatedObject(source, &kFrontKey);
     front.libraryCreate = YES;
-    front.accessibilityLabel = source.accessibilityLabel ?: @"Create";
+    front.accessibilityLabel = source.accessibilityLabel ?: SGL(@"Create");
 }
 
 BOOL SGROpenLegacyPlaylistSort(UIView *source, UIView *nativeSource) {

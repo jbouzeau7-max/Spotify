@@ -37,6 +37,7 @@ static dispatch_queue_t sg_storeQueue;
 - (void)playerStateDidChange:(SPTPlayerState *)state {
     BOOL playing = state.isPlaying && !state.isPaused;
     if (playing && !_ticker) {
+        // repeats: a seek shows in no report, and a file can arrive in mid-song; ends when the song pauses
         _ticker = [NSTimer scheduledTimerWithTimeInterval:1 repeats:YES block:^(NSTimer *timer) { [self tick]; }];
         _ticker.tolerance = 0.2;
     } else if (!playing) {

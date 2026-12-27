@@ -2444,6 +2444,7 @@ static void showVoice(void) {
     // One word can follow another at once: the player is told of what is said in the end.
     dispatch_async(dispatch_get_main_queue(), ^{ showVoice(); });
     if (!clip) return;
+    // repeats: the voice is said on the audio thread, which may post nothing; ends when the introduction is over (say:nil)
     // timer: exact (the listener hears the time between the last word and the song; it ends with the introduction)
     _looks = [NSTimer timerWithTimeInterval:0.1 repeats:YES block:^(NSTimer *timer) {
         [sShow position:nowOf(SGPlayerState())];

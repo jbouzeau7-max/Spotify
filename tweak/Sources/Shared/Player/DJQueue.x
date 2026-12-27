@@ -60,6 +60,7 @@
 #import "PlayerState.h"
 #import "DJQueue.h"
 #import "DJPick.h"
+#import "SGAccount.h"
 #import "SpeedPitch.h"
 #import "Shared/AlbumQueue/AlbumQueue.h"
 #import "DJQueueHeader.h"
@@ -814,6 +815,7 @@ static void swipeDJRow(SPTPlayerTrack *row, CGFloat x) {
     drawNewSegmentButtonSoon(sQueuePageView);
     __weak UIViewController *page = (UIViewController *)(id)self;
     sHeaderTimerPage = page;
+    // repeats: Spotify makes the header anew without laying out the page; ends when the page is left or the DJ stops
     sHeaderTimer = [NSTimer scheduledTimerWithTimeInterval:0.5 repeats:YES block:^(NSTimer *timer) {
         UIViewController *strong = page;
         if (!strong || !sDJActive) { [timer invalidate]; return; }

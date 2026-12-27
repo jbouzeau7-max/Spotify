@@ -332,6 +332,7 @@ static UIColor *lit(UIColor *color, CGFloat luminance) {
 - (void)setMoving:(BOOL)moving {
     if (moving) {
         if (!_link) {
+            // repeats: the hills follow the sound frame by frame; ends when the song pauses and they have settled, the player is covered or Spotify leaves the front
             _link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick:)];
             [_link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
             _last = 0;

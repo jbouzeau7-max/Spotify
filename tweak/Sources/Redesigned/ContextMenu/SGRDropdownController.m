@@ -1155,6 +1155,7 @@ static CGFloat contentHeight(UIMenu *menu, BOOL withHeader) {
     self.elasticGeneration++;
     self.elasticReturning = NO;
     [self.layer removeAnimationForKey:@"Vitrine.ElasticReturn"];
+    // repeats: each frame makes up for where UIKit has the list by then; ends when the list is back at its edge or the menu leaves its window
     self.bottomReturnLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(tickBottomEdgeReturn:)];
     [self.bottomReturnLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
     [self showScrollThumbForActivity];
@@ -3369,6 +3370,7 @@ static UIImage *dropdownRenderAnchor(UIView *view) {
 
             self.morphLastFrame = 0;
             self.morphElapsed = 0;
+            // repeats: the glass has a shape of its own at each step of the way; ends when the way is over or the menu leaves its window
             self.morphLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(tickPlayerMorph:)];
             [self.morphLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
             return;
@@ -3554,6 +3556,7 @@ static UIImage *dropdownRenderAnchor(UIView *view) {
         [self updateAnchorHandoff:panel amount:reverseFlight ?
             dropdownAnchorFaceOpacity(self.closeRootStart) : 0];
     }
+    // repeats: the glass has a shape of its own at each step of the way; ends when the way is over or the menu leaves its window
     self.morphLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(tickPlayerMorph:)];
     [self.morphLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
     return YES;
@@ -3953,6 +3956,7 @@ static UIMenu *matchingSubmenu(UIMenu *root, NSString *identifier) {
     }
     panel.morphing = YES; panel.morphFinalSize = target.size; panel.morphLensAmount = 0;
     panel.morphContentBlurStep = -1;
+    // repeats: the glass has a shape of its own at each step of the way; ends when the way is over or the menu leaves its window
     self.morphLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(tickPlayerMorph:)];
     [self.morphLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
 }

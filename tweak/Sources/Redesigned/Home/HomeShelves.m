@@ -9,10 +9,11 @@
 // UIView id=Components.UI.SectionHeadingHome > ... > NoIntrinsicContentSizeButton (a11y "More like  Chief Keef")
 // > SPTEncoreLabels "More like " 11pt and "Chief Keef" 17pt, each over a UILabel id=Encore.Label-internal.
 //
-// The shelves seen lately are kept as identity -> date, so the settings page can list them when Home is not
+// The shelves each account has seen lately are kept with their dates, so the settings page can list them when Home is not
 // open. Threading: main thread only.
 #import "Core/SGCore.h"
 #import "Redesigned/Kit/SGRKit.h"
+#import "Shared/Player/SGAccount.h"
 #import "Home.h"
 
 static const NSTimeInterval kSeenFor = 30 * 24 * 3600, kSeenWriteEvery = 3600;
@@ -89,38 +90,66 @@ NSString *SGRHomeShelfTitle(UIView *shelf) {
     return headingLabels(shelf, &title, &over) ? trimmed(title) : nil;
 }
 
-// identity -> @{first: the date it was first seen, last: the date it was last seen}.
-static NSMutableDictionary<NSString *, NSDictionary<NSString *, NSDate *> *> *seen(void) {
-    static NSMutableDictionary *table;
-    if (!table) {
-        table = [NSMutableDictionary dictionary];
-        NSDictionary *stored = [NSUserDefaults.standardUserDefaults dictionaryForKey:SGRKeyHomeShelvesSeen];
-        NSDate *cutoff = [NSDate dateWithTimeIntervalSinceNow:-kSeenFor];
-        for (NSString *identity in stored) {
-            NSDictionary *dates = stored[identity];
-            if (![identity isKindOfClass:NSString.class] || ![dates isKindOfClass:NSDictionary.class]) continue;
-            NSDate *first = dates[@"first"], *last = dates[@"last"];
-            if ([first isKindOfClass:NSDate.class] && [last isKindOfClass:NSDate.class] && [last compare:cutoff] == NSOrderedDescending) table[identity] = dates;
-        }
+typedef NSDictionary<NSString *, NSDate *> SGRShelfDates;   // first: when it was first seen, last: when it was last seen
+
+// identity -> dates, without what is no such thing or was last seen too long ago.
+static NSMutableDictionary<NSString *, SGRShelfDates *> *recentIn(NSDictionary *stored) {
+    NSMutableDictionary *table = [NSMutableDictionary dictionary];
+    if (![stored isKindOfClass:NSDictionary.class]) return table;
+    NSDate *cutoff = [NSDate dateWithTimeIntervalSinceNow:-kSeenFor];
+    for (NSString *identity in stored) {
+        NSDictionary *dates = stored[identity];
+        if (![identity isKindOfClass:NSString.class] || ![dates isKindOfClass:NSDictionary.class]) continue;
+        NSDate *first = dates[@"first"], *last = dates[@"last"];
+        if ([first isKindOfClass:NSDate.class] && [last isKindOfClass:NSDate.class] && [last compare:cutoff] == NSOrderedDescending) table[identity] = dates;
     }
     return table;
 }
 
+// The shelves of the account signed in, nil while that is not known. Stored as account -> identity -> dates; up to beta.30
+// the identities stood at the top, whoever's Home they were from, and they count as this account's.
+static NSMutableDictionary<NSString *, SGRShelfDates *> *seen(void) {
+    static NSMutableDictionary *table;
+    static NSString *owner;
+    NSString *account = SGAccount();
+    if (!account) return nil;
+    if (![owner isEqualToString:account]) {
+        NSDictionary *stored = [NSUserDefaults.standardUserDefaults dictionaryForKey:SGRKeyHomeShelvesSeen];
+        table = recentIn(stored);
+        [table addEntriesFromDictionary:recentIn(stored[account])];
+        owner = account;
+    }
+    return table;
+}
+
+static void store(NSString *account, NSDictionary *table) {
+    NSDictionary *stored = [NSUserDefaults.standardUserDefaults dictionaryForKey:SGRKeyHomeShelvesSeen];
+    NSMutableDictionary *all = [NSMutableDictionary dictionary];
+    // An account not used for as long as a shelf is kept has none left, and goes with them.
+    for (NSString *other in stored) {
+        NSDictionary *theirs = recentIn(stored[other]);
+        if (theirs.count) all[other] = theirs;
+    }
+    all[account] = table;
+    [NSUserDefaults.standardUserDefaults setObject:all forKey:SGRKeyHomeShelvesSeen];
+}
+
 void SGRHomeNoteShelf(NSString *identity) {
-    if (!identity.length) return;
-    NSDictionary<NSString *, NSDate *> *dates = seen()[identity];
+    NSMutableDictionary<NSString *, SGRShelfDates *> *table = seen();
+    if (!identity.length || !table) return;
+    SGRShelfDates *dates = table[identity];
     // A pass of Home sees every shelf again; the store is written once an hour per shelf.
     if (dates && -dates[@"last"].timeIntervalSinceNow < kSeenWriteEvery) return;
     NSDate *now = [NSDate date];
-    seen()[identity] = @{@"first": dates[@"first"] ?: now, @"last": now};
-    [NSUserDefaults.standardUserDefaults setObject:seen() forKey:SGRKeyHomeShelvesSeen];
+    table[identity] = @{@"first": dates[@"first"] ?: now, @"last": now};
+    store(SGAccount(), table);
     if (!dates) SGLog(@"redesign home: shelf \"%@\" seen for the first time", identity);
 }
 
 // In the order first seen: Home's own order on the first day, a new shelf after the ones before it.
 NSArray<NSString *> *SGRHomeShelvesSeen(void) {
-    NSDictionary<NSString *, NSDictionary<NSString *, NSDate *> *> *table = seen();
-    return [table.allKeys sortedArrayUsingComparator:^NSComparisonResult(NSString *a, NSString *b) {
+    NSDictionary<NSString *, SGRShelfDates *> *table = seen();
+    return [table.allKeys ?: @[] sortedArrayUsingComparator:^NSComparisonResult(NSString *a, NSString *b) {
         return [table[a][@"first"] compare:table[b][@"first"]];
     }];
 }

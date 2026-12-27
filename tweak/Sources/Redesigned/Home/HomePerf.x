@@ -62,10 +62,12 @@ static void startRestMeter(void) {
     static SGRHomeRestMeter *meter;
     if (timer || !SGFlag(@"spotifyglass.redesign.debug.homeRestMeter", NO)) return;
     meter = [SGRHomeRestMeter new];
+    // repeats: it counts frames, in a debug build with this meter switched on; ends when Spotify does
     CADisplayLink *link = [CADisplayLink displayLinkWithTarget:meter selector:@selector(tick:)];
     if (@available(iOS 15.0, *)) link.preferredFrameRateRange = CAFrameRateRangeMake(80, 120, 120);
     [link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
     timer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, dispatch_get_main_queue());
+    // repeats: a line a second is what the meter is for, in a debug build; ends when Spotify does
     dispatch_source_set_timer(timer, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), NSEC_PER_SEC, NSEC_PER_SEC / 10);
     dispatch_source_set_event_handler(timer, ^{
         NSMutableString *line = [NSMutableString string];
@@ -121,6 +123,7 @@ void SGRHomeProbeEnd(SGRHomeProbe probe, CFTimeInterval began) {
     SGHangSamplerStart(@"home scroll", 0);
     memcpy(_calls, sg_calls, sizeof(_calls));
     memcpy(_time, sg_time, sizeof(_time));
+    // repeats: it times the frames of a scroll, in a debug build; ends when the list has stood still for kSettledFrames
     _link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick:)];
     // A link left at its default rate holds the whole app to 60 Hz while it runs (CLAUDE.md).
     if (@available(iOS 15.0, *)) _link.preferredFrameRateRange = CAFrameRateRangeMake(80, 120, 120);

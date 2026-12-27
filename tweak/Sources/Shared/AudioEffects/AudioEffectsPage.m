@@ -502,6 +502,7 @@ static BOOL marksNeutral(SGDSPRange range) {
     [self.tableView reloadData];
     // A canceled back swipe appears the page again without it ever disappearing, so the old timer goes first.
     [_ticker invalidate];
+    // repeats: an effect fails on the audio side, which posts nothing; ends when the page is left
     _ticker = [NSTimer scheduledTimerWithTimeInterval:1 target:self selector:@selector(tick) userInfo:nil repeats:YES];
     _ticker.tolerance = 0.1;
 }

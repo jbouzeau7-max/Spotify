@@ -432,6 +432,7 @@ static BOOL indicatorOn(UIView *button, BOOL *found) {
     if (_downloadTimer.valid && fabs(_downloadTimer.timeInterval - interval) < 0.01) return;
     [_downloadTimer invalidate];
     __weak SGRMirrorButton *weakSelf = self;
+    // repeats: Spotify redraws its button as a download moves on and tells nobody; ends when the button leaves its window or Spotify leaves the front
     _downloadTimer = [NSTimer scheduledTimerWithTimeInterval:interval repeats:YES block:^(NSTimer *timer) {
         SGRMirrorButton *button = weakSelf;
         if (!button || !button.window || !button.source) {
@@ -735,7 +736,7 @@ static SGRMirrorButton *pinBack(UIView *page, UIView *source) {
         button = [[SGRMirrorButton alloc] initWithFrame:CGRectZero];
         button.fallbackGlyph = [UIImage systemImageNamed:@"chevron.left"];
         button.glyphColor = SGRPrimary();
-        button.accessibilityLabel = source.accessibilityLabel ?: @"Back";
+        button.accessibilityLabel = source.accessibilityLabel ?: SGL(@"Back");
         objc_setAssociatedObject(page, &kBackButtonKey, button, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
     keepOnTop(page, button);

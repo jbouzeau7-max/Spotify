@@ -1117,6 +1117,7 @@ static void followTransition(id transition, id<UIViewControllerContextTransition
         runAtSpeed(container.layer, 0);
         follower.heldSince = CACurrentMediaTime();
     }
+    // repeats: the mask follows a slide that Spotify and the finger move; ends when the player has stood still for three frames or kGiveUp is over
     follower.link = [CADisplayLink displayLinkWithTarget:follower selector:@selector(tick:)];
     follower.link.preferredFrameRateRange = CAFrameRateRangeMake(80, 120, 120);
     [follower.link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
@@ -1200,6 +1201,7 @@ static void dissolveTransition(id<UIViewControllerContextTransitioning> context,
         spotify();
         SGRDragWatch *watch = [SGRDragWatch new];
         watch.context = context;
+        // repeats: UIKit tells nobody but Spotify when the finger lets go; ends when it has, or the transition is gone
         [[CADisplayLink displayLinkWithTarget:watch selector:@selector(tick:)] addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
         return;
     }

@@ -695,6 +695,7 @@ static id<SPTPlayer> player(void) {
     [self stopProgress];
     if (!run) return;
     __weak SGRLandscapeLyricsController *weakSelf = self;
+    // repeats: the player reports no position as a song plays on; ends when the song pauses, the lyrics cover the bar or Spotify leaves the front
     _progress = [NSTimer timerWithTimeInterval:kProgressTick repeats:YES block:^(NSTimer *timer) { [weakSelf showProgress]; }];
     _progress.tolerance = kProgressTick / 10;
     [NSRunLoop.mainRunLoop addTimer:_progress forMode:NSRunLoopCommonModes];

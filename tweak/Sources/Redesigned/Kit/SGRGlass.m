@@ -867,6 +867,7 @@ static UIView *sheetDimmer(UIView *shadow) {
     self.lastMotion = CACurrentMediaTime();
     [self applyDimmer:sheetDimmer(dropShadowOf(self.pane)).layer];
     if (self.link) return;
+    // repeats: UIKit moves the sheet and its dimming in animations of its own; ends when the sheet has stood still for 0.1 s or leaves its window
     self.link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick:)];
     [self.link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
 }

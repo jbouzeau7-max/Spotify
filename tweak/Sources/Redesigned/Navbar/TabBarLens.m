@@ -1285,6 +1285,7 @@ static CGPathRef newNormalCutoutPath(CGRect bounds, CGRect hole) {
     }
     SGRLensLink *proxy = [SGRLensLink new];
     proxy.lens = self;
+    // repeats: the lens runs on springs of its own towards the finger; ends when they have settled or the bar leaves its window
     _link = [CADisplayLink displayLinkWithTarget:proxy selector:@selector(tick:)];
     // A link capped at 60 Hz would pull the player's 120 Hz transitions down with it (AGENTS.md).
     _link.preferredFrameRateRange = CAFrameRateRangeMake(80, 120, 120);

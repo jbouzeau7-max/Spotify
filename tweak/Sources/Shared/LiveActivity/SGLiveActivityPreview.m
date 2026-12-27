@@ -524,6 +524,7 @@ static NSString *stepName(NSInteger view, NSInteger step) {
 - (void)startTimer {
     if (!self.window) return;
     __weak SGLiveActivityPreview *weakSelf = self;
+    // repeats: the preview shows its steps by itself; ends when it leaves its window or stops running
     _timer = [NSTimer scheduledTimerWithTimeInterval:kStep repeats:YES block:^(NSTimer *timer) { [weakSelf tick]; }];
     _timer.tolerance = kStep / 10;
 }

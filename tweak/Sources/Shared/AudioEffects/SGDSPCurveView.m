@@ -269,18 +269,23 @@ static NSString *signedNumber(double value, int decimals) {
     [super layoutSubviews];
     CGRect plot = [self plotRect];
     CGFloat width = self.bounds.size.width;
+    // The bar over the plot turns round in Arabic and Hebrew. The plot does not: low is left in every language.
+    BOOL rtl = self.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
+    CGFloat (^leading)(CGFloat) = ^CGFloat(CGFloat size) { return rtl ? width - kSide - size : kSide; };
 
     [_reset sizeToFit];
-    _reset.frame = CGRectMake(width - kSide - _reset.bounds.size.width, 0, _reset.bounds.size.width, barHeight());
+    CGFloat resetWidth = _reset.bounds.size.width;
+    _reset.frame = CGRectMake(rtl ? kSide : width - kSide - resetWidth, 0, resetWidth, barHeight());
     // Measured here: a button's configuration catches up with a new title only on its next pass, so
     // sizeToFit would still be fitting the old name.
     if (_presets) {
         NSString *title = _presets.configuration.title ?: @"";
         CGFloat needed = ceil([title sizeWithAttributes:@{NSFontAttributeName: SGTitleFont()}].width) + 5 + 12;
-        _presets.frame = CGRectMake(kSide, 0, MIN(needed, width / 2), barHeight());
+        CGFloat presetsWidth = MIN(needed, width / 2);
+        _presets.frame = CGRectMake(leading(presetsWidth), 0, presetsWidth, barHeight());
     }
     _name.font = SGTitleFont();
-    _name.frame = CGRectMake(kSide, 0, width / 2, barHeight());
+    _name.frame = CGRectMake(leading(width / 2), 0, width / 2, barHeight());
 
     [CATransaction begin];
     [CATransaction setDisableActions:YES];

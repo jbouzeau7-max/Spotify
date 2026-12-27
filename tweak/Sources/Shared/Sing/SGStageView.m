@@ -578,6 +578,7 @@ static void setPath(CAShapeLayer *shape, UIBezierPath *path, CAMediaTimingFuncti
     if (read == (_readings != nil)) return;
     if (read) {
         __weak typeof(self) weakSelf = self;
+        // repeats: the loudness comes from the audio thread, which may post nothing; ends when the stage is out of sight, makes no sound or Low Power Mode comes on
         _readings = [NSTimer timerWithTimeInterval:kReading repeats:YES block:^(NSTimer *timer) { [weakSelf readLoudness]; }];
         _readings.tolerance = kReading * 0.2;
         [NSRunLoop.mainRunLoop addTimer:_readings forMode:NSRunLoopCommonModes];

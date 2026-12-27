@@ -1626,6 +1626,7 @@ static UIView *anyPlatterIn(UIView *bar) {
         self.targetButton = found;
         self.targetLitButton = foundLit;
     }
+    // repeats: UIKit animates the two platters and says nothing as they meet; ends when they meet or the bar leaves its window, and with the animation at the latest
     self.link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick)];
     if (@available(iOS 15.0, *)) {
         self.link.preferredFrameRateRange = CAFrameRateRangeMake(80, 120, 120);

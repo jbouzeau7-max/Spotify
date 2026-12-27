@@ -3,11 +3,13 @@
 // what it says goes into a file beside the log (SGOtherPlays.h says what is made of it). Whatever goes wrong changes
 // nothing that is stored, and only the log says so.
 #import "Core/SGCore.h"
+#import "Shared/Player/SGAccount.h"
 #import "Shared/SpotifyMetadata/SpotifyMetadata.h"
 #import "ListeningStats.h"
 #import "SGOtherPlays.h"
 
-// When the list was last asked for. A timestamp, so it stays out of a settings export (SGPrefsKeyIsInstallState).
+// When the list was last asked for, and for which account: {account, at}. The next account's is asked for at once. Not in a
+// settings export (SGPrefsKeyIsInstallState). Up to beta.30 this was the time alone, which counts for no account.
 static NSString *const kAsked = @"spotifyglass.stats.others.asked";
 static const NSTimeInterval kEvery = 3600;
 // Songs named with one request.
@@ -51,13 +53,18 @@ static void nameSongs(NSArray<NSString *> *uris, dispatch_block_t changed) {
 }
 
 void SGListeningAskOthers(dispatch_block_t changed) {
-    if (!SGEnabled(SGKeyListeningStats) || !SGListeningCountsOthers()) return;
+    NSString *account = SGAccount();
+    if (!SGEnabled(SGKeyListeningStats) || !SGListeningCountsOthers() || !account) return;
     NSUserDefaults *store = NSUserDefaults.standardUserDefaults;
-    NSTimeInterval now = NSDate.date.timeIntervalSince1970, asked = [store doubleForKey:kAsked];
+    NSDictionary *last = [store dictionaryForKey:kAsked];
+    NSTimeInterval now = NSDate.date.timeIntervalSince1970;
+    NSTimeInterval asked = [last[@"account"] isEqual:account] && [last[@"at"] isKindOfClass:NSNumber.class] ? [last[@"at"] doubleValue] : 0;
     // A clock set back would hold it off for longer.
     if (now >= asked && now - asked < kEvery) return;
-    SGPrefsWriteUnmemoized(^{ [store setDouble:now forKey:kAsked]; });
+    SGPrefsWriteUnmemoized(^{ [store setObject:@{@"account": account, @"at": @(now)} forKey:kAsked]; });
     SGSpotifyList(@"recents/page", ^(NSData *reply, NSInteger status) {
+        // Another account has signed in since: the list is not of its plays.
+        if (![account isEqualToString:SGAccount()]) return;
         NSArray<SGListedPlay *> *listed = SGListedPlaysIn(reply);
         if (!listed) {
             if (!status) mayAskAgain();

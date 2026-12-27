@@ -73,6 +73,7 @@ static UITableViewCell *actionCell(UITableView *table, NSString *title, NSString
     _error = SGDSPError(self.errorKey);
     [self.tableView reloadData];
     [_ticker invalidate];
+    // repeats: an effect fails on the audio side, which posts nothing; ends when the page is left
     _ticker = [NSTimer scheduledTimerWithTimeInterval:1 target:self selector:@selector(showError) userInfo:nil repeats:YES];
     _ticker.tolerance = 0.1;
 }

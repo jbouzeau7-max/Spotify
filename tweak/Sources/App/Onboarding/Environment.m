@@ -34,7 +34,7 @@ static BOOL otherVersion(void) {
 
 static SGProblem eevee(void) {
     return @[SGL(@"EeveeSpotify Is Injected Too"),
-             SGL(@"Vitrine already blocks ads and brings lyrics, and EeveeSpotify hooks the same parts of Spotify. With both, Spotify can freeze as it starts or show the wrong lyrics. Sign Spotify again without EeveeSpotify.")];
+             SGL(@"Vitrine already brings lyrics, and EeveeSpotify hooks the same parts of Spotify. With both, Spotify can freeze as it starts or show the wrong lyrics. Sign Spotify again without EeveeSpotify.")];
 }
 
 // "a", "a and b", "a, b and c", with `word` for the last join.

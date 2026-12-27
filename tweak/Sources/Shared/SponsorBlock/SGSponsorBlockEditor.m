@@ -469,6 +469,7 @@ typedef NS_ENUM(NSInteger, SGEditorRow) { SGRowStart, SGRowEnd, SGRowCategory, S
     [self changed];
     [_timer invalidate];   // a cancelled swipe of the sheet appears again without disappearing
     __weak SGSponsorBlockEditorPage *weakSelf = self;
+    // repeats: the player reports no position as an episode plays on; ends when the page is left
     _timer = [NSTimer scheduledTimerWithTimeInterval:0.25 repeats:YES block:^(NSTimer *timer) { [weakSelf tick]; }];
     _timer.tolerance = 0.025;
     [self tick];
@@ -504,6 +505,8 @@ typedef NS_ENUM(NSInteger, SGEditorRow) { SGRowStart, SGRowEnd, SGRowCategory, S
 }
 
 - (void)tick {
+    // An episode plays on in the background, where nobody sees the clock.
+    if (UIApplication.sharedApplication.applicationState == UIApplicationStateBackground) return;
     BOOL live = self.live, paused = SGPlayerState().isPaused;
     _clock.text = live ? [NSString stringWithFormat:@"%@ / %@", timeText(playerPosition()), timeText(_duration)] : SGL(@"Something else is playing");
     _timeline.position = live ? playerPosition() : 0;

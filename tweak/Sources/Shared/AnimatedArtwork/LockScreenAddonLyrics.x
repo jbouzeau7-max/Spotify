@@ -158,9 +158,14 @@ static void keepClock(BOOL playing) {
     }
     if (sg_clockTimer) return;
     sg_clockTimer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, dispatch_get_main_queue());
+    // repeats: the add-on can start at any time, and its first line needs a clock; ends when the song pauses, an episode comes or the lyrics are switched off
     dispatch_source_set_timer(sg_clockTimer, dispatch_time(DISPATCH_TIME_NOW, (int64_t)(kClockEvery * NSEC_PER_SEC)),
                               (uint64_t)(kClockEvery * NSEC_PER_SEC), NSEC_PER_SEC);
-    dispatch_source_set_event_handler(sg_clockTimer, ^{ sendClock(SGPlayerState(), NO); });
+    dispatch_source_set_event_handler(sg_clockTimer, ^{
+        // Switched off in mid-song, no state comes to stop it.
+        if (wanted()) sendClock(SGPlayerState(), NO);
+        else keepClock(NO);
+    });
     dispatch_resume(sg_clockTimer);
 }
 

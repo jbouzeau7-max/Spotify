@@ -1,6 +1,6 @@
 <h1 align="center">Vitrine</h1>
 
-<p align="center">Spotify, in glass.</p>
+<p align="center">Spotify, version verre. Une édition modifiée de <a href="https://github.com/My-Name-Is-Jeff/vitrine">Vitrine</a>.</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/iOS-000000?style=for-the-badge&logo=ios&logoColor=white" alt="iOS">
@@ -13,8 +13,9 @@
 </p>
 
 <p align="center">
-  <a href="#build-it">Build it</a> ·
-  <a href="docs/tweaks.md">Hack on it</a>
+  <a href="#nouveautés">Nouveautés</a> ·
+  <a href="#compiler">Compiler</a> ·
+  <a href="docs/tweaks.md">Modifier le code</a>
 </p>
 
 <p align="center">
@@ -26,115 +27,124 @@
   <img src="docs/screenshots/home.webp" width="16%" alt="Home">
 </p>
 
-A no-jailbreak Theos tweak that rebuilds Spotify for iOS in Liquid Glass, injected into your own
-decrypted IPA and signed with your own certificate.
+Un tweak Theos, sans jailbreak, qui refait Spotify pour iOS en Liquid Glass. Il s'injecte dans **ta propre** IPA Spotify
+déchiffrée, que tu signes avec ton propre certificat. Aucune IPA n'est distribuée ici.
 
-Vitrine is a fork of [spoti.pw](https://github.com/skopevoj/spoti.pw) by Vojtěch Škopek, taken from
-0.21.1 (commit `c790445`, 2026-09-23), the last version released under GPL-3.0, and modified since.
+> [!NOTE]
+> **Bêta.** Le code compile et ses programmes de test tournent sur un Mac de GitHub à chaque envoi (onglet *Actions*). Les
+> nouveautés de cette édition n'ont pas encore été essayées sur un iPhone.
 
-Vitrine is made for Spotify **9.2.10** and also supports **9.1.90**. **9.2.0**, **9.2.2**, **9.2.4** and **9.2.6** likely work. 9.1.78 and 9.1.88 are
-not supported or tested. The mod has code for them, so injecting into them may work. Use 9.2.10 if you can, and
-9.1.90 if something on 9.2.10 does not work yet.
-The mod hooks Spotify's own classes, which change between releases, so any other version may build and then break.
+## Ce que fait Vitrine
+
+- **Deux apparences** : l'interface refaite en Liquid Glass, ou celle de Spotify avec des réglages par-dessus.
+- **Lecteur** : plusieurs styles, pochettes animées, file d'attente dans le lecteur, vitesse et hauteur du son, réverbération.
+- **Paroles** : plusieurs sources, mot à mot, traduction, romanisation, explications, Picture in Picture, écran verrouillé.
+- **Son** : égaliseur, corrections de casques AutoEq, son ambiant, balance, karaoké, voix spatiale.
+- **Podcasts** : SponsorBlock, silences coupés, retour en arrière après une pause.
+- **Et aussi** : DJ sur le téléphone, statistiques d'écoute, vibrations, Live Activity, gestes AirPods, blocage d'artistes,
+  télémétrie bloquée, liens partagés nettoyés, 13 langues en plus de l'anglais, dont le français.
+
+## Nouveautés
+
+Ce que cette édition ajoute à Vitrine 1.0.0-beta.30 :
+
+- **Répéter un passage** : « Répéter à partir d'ici », puis « Répéter jusqu'ici », dans le menu ⋯ du lecteur ou dans Vitesse et
+  hauteur. Pratique pour apprendre un solo ou des paroles.
+- **Séries d'écoute** : le nombre de jours d'affilée avec de la musique, et ta plus longue série, dans les statistiques.
+- **Anciens réglages** : les 12 derniers états de tes réglages sont gardés avant un import, avant une réinitialisation et une fois
+  par jour s'ils ont changé. On y revient en un geste.
+- **Des corrections** : données séparées par compte, minuteries inutiles arrêtées, textes non traduits, affichage de droite à
+  gauche. Le détail est dans le [journal](CHANGELOG.md).
+
+## Ce qui n'y est pas
+
+Trois parties de Vitrine ont été retirées, volontairement : l'état Premium simulé pour un compte gratuit, le blocage des
+publicités, et Pixie (clés hors ligne et export des titres). Elles contournent ce que Spotify vend ou protège. Avec un compte
+gratuit, les limites de Spotify restent donc celles de Spotify. La liste exacte est dans [NOTICE.md](NOTICE.md).
+
+## Versions
+
+Fait pour Spotify **9.2.10**, compatible avec **9.1.90**. **9.2.0**, **9.2.2**, **9.2.4** et **9.2.6** marchent sans doute.
+Le tweak s'accroche aux classes internes de Spotify, qui changent d'une version à l'autre : une autre version peut compiler puis
+casser.
 
 | | |
 |---|---|
-| The redesign | **iOS 26+** |
-| Legacy look | iOS 16.1+ |
-| Live Activity | iOS 17+ |
+| Interface refaite | **iOS 26 et plus** |
+| Interface d'origine | iOS 16.1 et plus |
+| Live Activity | iOS 17 et plus |
 
-The redesign is `UIGlassEffect`, which only exists from iOS 26. Below that the Redesigned UI switch
-turns it on only after a warning that it is untested there, and a launch with it that hangs goes back
-to Spotify's own screens with everything else the mod adds on top. Both live in Settings → Vitrine settings.
+Avant iOS 26, l'interface refaite ne s'active qu'après un avertissement. Si elle bloque au lancement, Vitrine revient
+de lui-même à l'interface de Spotify.
 
-## Build it
+## Compiler
 
-No IPA is distributed. Bring a decrypted **Spotify 9.1.90**, **9.2.0**, **9.2.2**, **9.2.4**, **9.2.6** or **9.2.10** IPA; you get an unsigned
-`vitrine-<mod version>.ipa` to sign with SideStore, Feather or any certificate signer. Releases have no `.deb`:
-injected by hand, the tweak alone misses the app changes the redesign needs (its glass tab bar), the Live
-Activity, Music Haptics in the background and Connect's local discovery, so build the IPA instead.
+Il te faut une IPA Spotify **déchiffrée** de l'une des versions ci-dessus. Tu obtiens `vitrine-<version>.ipa`, non signée, à
+signer avec SideStore, Feather ou un autre outil.
 
-### Build with GitHub Actions
+### Avec GitHub Actions, sans Mac
 
-Fork the repo, enable Actions, run **Build IPA from your own Spotify IPA**. It takes a direct link to
-your decrypted `.ipa` and hands the built IPA back as a workflow artifact. No Mac needed; the link is
-masked in the log and the result stays in your fork.
+1. Onglet **Actions** › **Build IPA from your own Spotify IPA** › **Run workflow**.
+2. Donne le lien direct vers ton `.ipa` déchiffrée. Il est masqué dans le journal.
+3. Récupère l'IPA dans les *artifacts* de l'exécution.
 
-To build in [Pixie](docs/pixie.md), the download manager, tick **Build in Pixie** before you press
-**Run workflow**. The workflow runs on one of GitHub's macOS machines, so you still need no Mac.
-For [Clover](docs/clover.md), shader effects behind the player and the lyrics, tick **Build in Clover**.
-To have a shader pack in it from the start, also give the direct link to its ZIP
-([a pack in the IPA](docs/clover.md#a-pack-in-the-ipa)). Use your own pack or one you may use: anyone signed in to
-GitHub can download what a public fork built, and anyone with the link what went to filebin.net.
-For 32 more [app icons](docs/eevee-icons.md), EeveeSpotify's, tick **Add EeveeSpotify's app icons**.
-To open Spotify links from Safari in the app, tick **Open Spotify links from Safari in the app**
-([Safari links](docs/safari-links.md)); it takes one more App ID when you sign.
+> [!IMPORTANT]
+> Ce dépôt est public : toute personne connectée à GitHub peut télécharger ce qu'il produit, et une IPA contient l'app de
+> Spotify, qu'on n'a pas le droit de redistribuer. Lance plutôt la compilation depuis une copie **privée** du dépôt.
 
-### Build on a Mac
+En option : [Clover](docs/clover.md) (effets de shaders derrière le lecteur et les paroles),
+[32 icônes d'EeveeSpotify](docs/eevee-icons.md), et [l'ouverture des liens Spotify depuis Safari](docs/safari-links.md), qui
+demande un App ID de plus à la signature.
 
-Theos in `~/theos` and Xcode with an iPhoneOS 26+ SDK (`xcode-select` it). An SDK in `~/theos/sdks`
-alone builds too, but without the Live Activity. Then:
+### Sur un Mac
+
+Theos dans `~/theos` et Xcode avec un SDK iPhoneOS 26 ou plus récent, puis :
 
     brew install make ldid xz zsign libimobiledevice
     uv tool install "cyan @ git+https://github.com/asdfzxcvbn/pyzule-rw"
 
-Put the decrypted `.ipa` in `ipa/`, then:
+Mets l'IPA déchiffrée dans `ipa/`, puis :
 
-    make release    # out/vitrine-<version>.ipa, ready to sign
-    make install    # the same, signed with your certificate and installed over USB or Wi-Fi
+    make release    # out/vitrine-<version>.ipa, prête à signer
+    make install    # la même, signée avec ton certificat et installée en USB ou en Wi-Fi
 
-Add `PIXIE=1` to either one to build in Pixie: `make release PIXIE=1`. Add `CLOVER=1` to build in Clover, which also
-needs [Rust](https://rustup.rs) and `rustup target add aarch64-apple-ios`; `CLOVER=1 SHADERS=pack.zip` also builds a
-shader pack of yours in. Add `EEVEE_ICONS=1` for EeveeSpotify's app icons and
-`SAFARI_LINKS=1` for [Safari links](docs/safari-links.md). All four work together.
+`make install` lit `SIGN_P12`, `SIGN_PROFILE` et `SIGN_P12_PASSWORD` dans `.signing.env` (copie `.signing.env.example`).
+`CLOVER=1`, `SHADERS=pack.zip`, `EEVEE_ICONS=1` et `SAFARI_LINKS=1` ajoutent les options. La première compilation met une minute
+à lire les réglages internes de Spotify dans ton IPA.
 
-`scripts/pipeline.sh <ipa> --no-flex --keep-watch` keeps Spotify's Apple Watch app (**untested**). Only its
-arm64 build survives decryption on an iPhone, so it can run only on an Apple Watch Series 9, Ultra 2 or newer, and
-it needs a signer that renames the Watch app to your App ID and signs it with a profile of its own that includes the
-Watch. `make install` does not do that yet.
+`scripts/pipeline.sh <ipa> --no-flex --keep-watch` garde l'app Apple Watch de Spotify (**jamais testé**, Series 9, Ultra 2 et
+plus récentes seulement).
 
-`make install` reads `SIGN_P12`, `SIGN_PROFILE` and `SIGN_P12_PASSWORD` from `.signing.env`; copy
-`.signing.env.example` and fill it in.
+### Depuis Linux ou Windows (**jamais testé**)
 
-The first build spends a minute reading Spotify's flags out of your IPA. `make flags` regenerates it.
+Compile avec GitHub Actions, puis installe l'IPA avec [xtool](https://xtool.sh) : `xtool auth`, puis
+`xtool install vitrine-<version>.ipa`. Sous Windows, xtool passe par WSL et
+[usbipd-win](https://github.com/dorssel/usbipd-win).
 
-### Install from Linux or Windows with xtool (**untested**)
+<a name="signing"></a>
+### Signature
 
-The build needs Xcode, so it can't run on Linux or Windows. Build the IPA with GitHub Actions instead (see
-**Build with GitHub Actions**), download the workflow artifact and unzip it to get `vitrine-<version>.ipa`. Then
-sign and install it with [xtool](https://xtool.sh), which runs on Linux and on Windows through WSL.
+Signe avec un identifiant de bundle égal à l'App ID de ton certificat. Sinon l'app marche, mais toucher le lecteur sur l'écran
+verrouillé ne l'ouvre pas ; au premier lancement, elle te dit quel identifiant utiliser. Dans Feather, copie l'App ID dans
+**Identifier** et laisse **PPQ protection** désactivé. AltStore, SideStore et Sideloadly s'en occupent seuls.
 
-Set up xtool by its [Linux guide](https://github.com/xtool-org/xtool/blob/main/Documentation/xtool.docc/Installation-Linux.md):
-Swift, `usbmuxd` and the xtool AppImage. Then run `xtool auth` to log in with your Apple ID. Skip the guide's
-`Xcode.xip` step: it is only for building apps. On WSL, pass the iPhone's USB through with
-[usbipd-win](https://github.com/dorssel/usbipd-win). Plug in the iPhone, trust the computer, then run:
+Avec un identifiant Apple gratuit, l'app expire au bout de 7 jours : réinstalle-la. L'app garde l'identifiant de Spotify, donc
+elle remplace le vrai Spotify.
 
-    xtool install vitrine-<version>.ipa
+## Vérifier le code
 
-Before the first launch, turn on Developer Mode (Settings → Privacy & Security; the switch appears after the
-install) and trust your Apple ID under Settings → General → VPN & Device Management. With a free Apple ID the app
-expires after 7 days; run `xtool install` again. A free Apple ID also allows only one App Group, so xtool may refuse
-the IPA, or the Live Activity and widgets may stop updating. A paid Apple Developer Program account avoids both
-limits. Tell us how it went in [the issues](https://github.com/My-Name-Is-Jeff/vitrine/issues).
+    make check              # toutes les vérifications des sources et les tests en C, sur n'importe quelle machine
+    make check-harnesses    # les programmes de test, sur un Mac avec Theos
 
-### Signing
+## Crédits
 
-Sign with a bundle id matching your certificate's App ID. If it doesn't match, the app still works
-but tapping the player on the lock screen won't open it — and it tells you on first launch which id
-to use. In Feather, copy the App ID into **Identifier** and leave **PPQ protection** off; AltStore,
-SideStore and Sideloadly get this right on their own.
+- [Vitrine](https://github.com/My-Name-Is-Jeff/vitrine), de My-Name-Is-Jeff, dont vient presque tout ce dépôt, et
+  [spoti.pw](https://github.com/skopevoj/spoti.pw), de Vojtěch Škopek, dont vient Vitrine.
+- Les sources de paroles et SponsorBlock viennent
+  d'[EeveeSpotify Reincarnated](https://github.com/SideloadLabs/EeveeSpotifyReincarnated).
+- [Clover](https://github.com/SpyGdev/Clover), de SpyGdev, fait les effets de shaders.
+- [Theos](https://theos.dev) compile, [cyan](https://github.com/asdfzxcvbn/pyzule-rw) injecte, et
+  [FLEX](https://github.com/FLEXTool/FLEX), dans la version AutoFLEX de hopeless, inspecte.
+- Les paroles AMLL viennent d'[AMLL TTML DB](https://github.com/amll-dev/amll-ttml-db) (CC0).
 
-The app keeps Spotify's bundle id, so it installs over the real Spotify.
-
-## Credits
-
-[cyan](https://github.com/asdfzxcvbn/pyzule-rw) injects, [Theos](https://theos.dev) builds, and
-[FLEX](https://github.com/FLEXTool/FLEX), as hopeless's AutoFLEX build in `vendor/`, is the inspector
-the view trees are read through. The ad blocking, the Premium state, and SponsorBlock are ported from
-[EeveeSpotify Reincarnated](https://github.com/SideloadLabs/EeveeSpotifyReincarnated). Pixie, the download manager, is
-[Glongq](https://github.com/Glongq)'s [Vitrine-Pixie](https://github.com/Glongq/Vitrine-Pixie). Clover, the shader effects,
-is [SpyGdev](https://github.com/SpyGdev)'s [Clover](https://github.com/SpyGdev/Clover).
-The AMLL lyrics source reads [AMLL TTML DB](https://github.com/amll-dev/amll-ttml-db) (CC0), lyrics its
-contributors timed word by word.
-
-GPL-3.0. Not affiliated with Spotify.
+Sous licence [GPL-3.0](LICENSE). Ce projet n'est pas affilié à Spotify.

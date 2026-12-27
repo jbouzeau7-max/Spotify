@@ -22,7 +22,7 @@ body:
     attributes:
       label: Mod version
       description: Vitrine settings → About → Version
-      placeholder: "1.0.0-beta.22"
+      placeholder: "1.1.0-beta.1"
     validations:
       required: true
   - type: input

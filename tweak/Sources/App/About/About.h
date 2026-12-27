@@ -9,7 +9,7 @@
 extern NSString *const SGUpdateURL;   // nil turns the check off; the repo is in Settings/SGPageStyle.h
 extern NSString *const SGUpdateCheckedNotification;   // on the main thread, after a check ends either way
 
-// One line of a release's changelog: what changed, under the heading Release Please put it under,
+// One line of a release's changelog: what changed, under the heading it stands under,
 // and the commit it came from.
 @interface SGUpdateChange : NSObject
 @property (nonatomic, copy) NSString *kind;   // "Features", "Fixes", ... as the release names it
@@ -38,7 +38,7 @@ NSArray<SGUpdateRelease *> *SGUpdateReleases(void);   // newest first that count
 // empty when none does, nil when the reply is not a list of releases.
 NSArray<NSDictionary *> *SGUpdateReleasesFrom(NSData *data);
 BOOL SGUpdateChecked(void);   // a check has landed at least once
-// The lines of a release body as Release Please writes it, also what the What's new sheet reads.
+// The lines of a release body as CHANGELOG.md writes it, also what the What's new sheet reads.
 NSArray<SGUpdateChange *> *SGUpdateChangesIn(NSString *body);
 SGUpdateRelease *SGUpdateNewestRelease(void);
 NSString *SGUpdateVersion(void);  // nil unless GitHub has a release newer than this build

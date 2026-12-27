@@ -17,7 +17,7 @@ NSArray<SGUpdateChange *> *SGWhatsNewChanges(void) {
     return changes;
 }
 
-// A symbol a kind of change wears down the sheet, as Release Please names the kinds (release-please-config.json).
+// A symbol a kind of change wears down the sheet.
 static NSString *symbolFor(NSString *kind) {
     NSDictionary<NSString *, NSString *> *symbols = @{
         @"Features": @"sparkles",

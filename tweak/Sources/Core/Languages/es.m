@@ -2531,5 +2531,8 @@ const char *const SGLanguage_es[] = {
     "What you have now stays under Earlier settings.", "Los de ahora se quedan en Ajustes anteriores.",
     "Plays from where you stopped.", "Sigue desde donde lo dejaste.",
     "Double-tap to dismiss.", "Toca dos veces para cerrar.",
+    "The original Vitrine", "El Vitrine original",
+    "By My-Name-Is-Jeff · GNU GPL v3.0", "Por My-Name-Is-Jeff · GNU GPL v3.0",
+    "This is a modified edition of Vitrine by My-Name-Is-Jeff, which is built on spoti.pw by Vojtěch Škopek. NOTICE.md on GitHub lists what changed.", "Esta es una edición modificada de Vitrine, de My-Name-Is-Jeff, basado en spoti.pw, de Vojtěch Škopek. NOTICE.md en GitHub enumera los cambios.",
     0,
 };

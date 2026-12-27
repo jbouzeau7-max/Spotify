@@ -3,6 +3,10 @@
 A Theos tweak (Objective-C + Logos) injected into the decrypted Spotify iOS app. The full guide is
 `docs/tweaks.md`; read it before changing code.
 
+This repo is a modified edition of [Vitrine](https://github.com/My-Name-Is-Jeff/vitrine) (`NOTICE.md` says what changed). It has none of
+the original's parts that lift what Spotify sells or protects, and none is to be added: no Premium state for a Free account, no ad
+blocking, no saving of protected songs or their keys. When a file is taken over from upstream, leave those parts of it out.
+
 ## Two looks, never both
 
 **Redesigned UI** (the first row of Mod Settings) picks one of two looks, read once at launch:
@@ -15,7 +19,7 @@ A Theos tweak (Objective-C + Logos) injected into the decrypted Spotify iOS app.
   playlist, album and artist pages the way the Music app lays them out with one pinned ⋯ over each, black
   throughout, and its own accent color. No native tweak runs.
 
-Anything that doesn't draw on Spotify's screens works the same under both: ads, privacy, lyrics
+Anything that doesn't draw on Spotify's screens works the same under both: privacy, lyrics
 sources, gestures, blocked artists, flags, Vibrations, Speed and pitch, and the Live Activity. Those
 last three were the redesign's until they moved to `Shared/`, so their keys lost the `.redesign.` and
 `Core/SGPrefs.h`'s `SGMigrateKey` carries the old ones over at launch.
@@ -96,7 +100,6 @@ runs the source checks first, and every pull request runs both. An error names w
 | An alert after a file or photo picker waits for the picker: `SGShowNotice` or `SGPresentAfterMenu` | nothing |
 | An answer that comes late is dropped when the song, page or account it was asked for is gone, and a failed request is not kept or shown as "nothing found" | `SGAsk` (`Core/SGAsked.h`) does both, for what its question names: ask through it, with `SGAccount()` in the question where the answer is the account's. Nothing for a request made without it |
 | What saves only when Spotify ends or leaves the front saves at `SGWillRestartNotification` too (a restart from the settings sends neither), and has it on disk when its observer returns | `harness/restart/` for the files it builds |
-| No pull request is merged while GitHub's newest finished check of one is red, unless its own has passed | `scripts/merge-gate.sh`, called by a script before it merges, and by a Claude Code hook (`.claude/hooks/merge-gate.py`) when an agent types the merge; the hook lets the third try of a merge through |
 | Many cells are not hidden with a height of 0, since the list then builds them all at once: take them out of the data | nothing |
 
 A deliberate exception to a rule of `check-traps.sh` says why in a comment on the line before:
@@ -112,7 +115,7 @@ line. The other rules have no exception. When a mistake happens a second time, a
   the same recording plays in place of Spotify's sound. The anchor comes from cross-correlating 4 s of Spotify's
   output with the file, never from Spotify's position reports, and every seek, skip, pause or route change drops it
   (`SGSourceEvents.x`). Spotify still streams its own copy, so the switch lowers its quality only while the next song
-  has a file. Sources (providers, downloads) are a design only: `docs/lossless-sources.md`. Do not take Sing's
+  has a file. It plays files the user already has; no source downloads any. Do not take Sing's
   `SGPlayerSetStage` slot. After audio edits, run the handoff harness (`harness/lossless/handoff-build.sh`).
 
 - Build: `make install` (signs and pushes to the phone), `make quick` (a tweak-only change, in seconds), `make release` (IPA only). Tweak only:
@@ -121,9 +124,10 @@ line. The other rules have no exception. When a mistake happens a second time, a
   `trees/clean/`) before hooking anything. Prove every class and selector against the tree or the binary.
 - Device log: `make log` (`[spotifyglass]` lines).
 - Before a test on a phone or a simulator, read `.claude/rules/device-testing.md`: test songs, taps in menus, the saved log.
-- Releases: Release Please (`.github/workflows/release.yml`). Commit as `feat:` / `fix:` / `perf:` (they bump
-  `version.txt` and fill `CHANGELOG.md`; `chore:`, `refactor:` and `docs:` stay out). Merging its
-  release PR tags `vX.Y.Z` and builds the tweak to check it compiles; nothing is attached. Never edit `version.txt` by hand.
+- Releases are made by hand: in one commit, bump `version.txt`, add the version's section to `CHANGELOG.md` (`## [X.Y.Z]`, with
+  `### Features` and `### Fixes`; What's new shows it as it stands) and set `SGSettingsNewVersion` and `SGSettingsNewPages` in
+  `App/Pages.m`. Then make a GitHub release tagged `vX.Y.Z` with that section as its text, which the Updates page reads. No IPA is ever attached.
+  Commit as `feat:` / `fix:` / `perf:` / `chore:` / `refactor:` / `docs:` / `ci:`.
 - A hook, timer or audio callback does no work while its feature is off, or while its setting has the value that
   changes nothing (speed at 1x, an equalizer band at 0 dB). Make that test the first line, before any string, lookup,
   lock or view walk. Hooks on `SPTPlayerState -position`, `SPTPlayerTrack -metadata`, `UISlider`, `UILabel`, layout
@@ -134,13 +138,11 @@ line. The other rules have no exception. When a mistake happens a second time, a
   the simulator twice with `xctrace record --template 'Time Profiler' --attach <pid>`: with the feature off, the
   hook's own frames should hold almost no samples; with it on, they should hold only the feature's work.
 - A result kept on one of Spotify's objects is right only while Spotify replaces that object when something in it
-  changes, and never changes it in place. Two hooks rely on this for the player state: `trackOf` in
-  `Shared/Player/SpeedPitch.x` keeps the playing track's URI on the state with `objc_setAssociatedObject`, and the
-  state hook in `Shared/AdBlock/RadioModes.m` keeps on each player the last state whose radio restrictions it
-  read, so it reads them once for each state. Prove such a result on every Spotify
+  changes, and never changes it in place. `trackOf` in
+  `Shared/Player/SpeedPitch.x` relies on this: it keeps the playing track's URI on the state with `objc_setAssociatedObject`. Prove such a result on every Spotify
   version it ships to: add a temporary `NSLog` that also reads the value from Spotify again at each call and counts the calls
   where the two differ, play through several track changes, read the count with `make log`, then remove the
-  `NSLog`. As of 2026-12-11 both were proved on Spotify 9.2.6 only; 9.2.4 is owed the same run.
+  `NSLog`. Vitrine's author proved it on Spotify 9.2.6 only (2026-12-11); 9.2.4 is owed the same run.
 - Per-frame writes and reads from the system also happen only when the value can have changed. An animation rounds its value to a step too
   small to see and skips the write when the rounded value is unchanged, so a view at rest is not written again:
   `floatAt:` in `Shared/Lyrics/KaraokeLines.m`, which lifts each lyric word a little as it is sung, moves it in

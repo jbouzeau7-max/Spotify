@@ -2531,5 +2531,8 @@ const char *const SGLanguage_vi[] = {
     "What you have now stays under Earlier settings.", "Cài đặt hiện tại được giữ trong mục Cài đặt trước đây.",
     "Plays from where you stopped.", "Phát tiếp từ chỗ bạn đã dừng.",
     "Double-tap to dismiss.", "Chạm hai lần để đóng.",
+    "The original Vitrine", "Vitrine gốc",
+    "By My-Name-Is-Jeff · GNU GPL v3.0", "Bởi My-Name-Is-Jeff · GNU GPL v3.0",
+    "This is a modified edition of Vitrine by My-Name-Is-Jeff, which is built on spoti.pw by Vojtěch Škopek. NOTICE.md on GitHub lists what changed.", "Đây là bản chỉnh sửa của Vitrine do My-Name-Is-Jeff làm, dựa trên spoti.pw của Vojtěch Škopek. NOTICE.md trên GitHub liệt kê những thay đổi.",
     0,
 };

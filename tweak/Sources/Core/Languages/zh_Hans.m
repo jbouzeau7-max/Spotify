@@ -2531,5 +2531,8 @@ const char *const SGLanguage_zh_Hans[] = {
     "What you have now stays under Earlier settings.", "现在的设置会保留在“以前的设置”中。",
     "Plays from where you stopped.", "从上次停下的位置播放。",
     "Double-tap to dismiss.", "轻点两下以关闭。",
+    "The original Vitrine", "原版 Vitrine",
+    "By My-Name-Is-Jeff · GNU GPL v3.0", "作者：My-Name-Is-Jeff · GNU GPL v3.0",
+    "This is a modified edition of Vitrine by My-Name-Is-Jeff, which is built on spoti.pw by Vojtěch Škopek. NOTICE.md on GitHub lists what changed.", "这是 My-Name-Is-Jeff 的 Vitrine 的修改版，Vitrine 基于 Vojtěch Škopek 的 spoti.pw。改动列在 GitHub 上的 NOTICE.md 中。",
     0,
 };

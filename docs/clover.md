@@ -15,7 +15,7 @@ It is a dylib of its own, `Shaders.dylib`, injected next to the tweak. The sourc
 [Rust](https://rustup.rs) and its iOS target:
 
     rustup target add aarch64-apple-ios
-    make release CLOVER=1            # with Pixie too: make release CLOVER=1 PIXIE=1
+    make release CLOVER=1
 
 `scripts/pipeline.sh <ipa> --clover` does the same. The first build downloads the crates that
 `vendor/clover/harness/shader-port/wgsl/Cargo.lock` pins, and compiles them in about half a minute. A build without

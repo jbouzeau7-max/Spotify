@@ -5,7 +5,7 @@ FINALPACKAGE := 1
 # so every .x file would compile again on every build.
 KEEP_LOGOS_INTERMEDIATES := 1
 
-# version.txt at the repo root is the one version, bumped by Release Please's release PR. Theos
+# version.txt at the repo root is the one version, bumped by hand at each release (AGENTS.md). Theos
 # stamps PACKAGE_VERSION into the .deb (control has no Version line) and reads it while common.mk
 # loads, so it is set above the include.
 SG_VERSION := $(or $(shell cat ../version.txt 2>/dev/null),0.0.0)

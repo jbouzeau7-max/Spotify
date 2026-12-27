@@ -1,7 +1,7 @@
 # Lossless playback inside Vitrine
 
 Investigation and native decoder experiment, 2026-10-08. **No production playback integration yet.**
-Read with the [provider design](lossless-sources.md) and [addon compatibility notes](lossless-addons.md).
+An investigation of the original Vitrine, kept for how the decoder works. Its download providers are not part of this edition.
 Implementation follow-up: [the inactive native prototype](lossless-prototype.md) now includes a
 complete-file decoder and pre-Sing source selector with a real AudioUnit handoff harness. The remaining
 production integration and streaming limits below still apply.

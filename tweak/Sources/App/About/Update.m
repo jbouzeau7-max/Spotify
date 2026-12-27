@@ -1,5 +1,5 @@
 // The repo's GitHub Releases, so a build that is already on someone's phone can tell them a newer one
-// exists and show what changed in it. Release Please cuts every release from the commits, so the
+// exists and show what changed in it. Each release's text is its section of CHANGELOG.md, so the
 // release body is the changelog itself: a "### Features" or "### Fixes" heading over a line per
 // commit, each ending in a link to it. One request brings the last hundred releases and the newest
 // twenty that count are kept, which is what lets the Updates page show every version between this
@@ -10,7 +10,7 @@
 #import "Core/SGCore.h"
 #import "About.h"
 
-NSString *const SGUpdateURL = @"https://api.github.com/repos/My-Name-Is-Jeff/vitrine/releases?per_page=100";
+NSString *const SGUpdateURL = @"https://api.github.com/repos/jbouzeau7-max/Spotify/releases?per_page=100";
 NSString *const SGUpdateCheckedNotification = @"spotifyglass.update.checked.notification";
 
 static NSString *const kChecked = @"spotifyglass.update.checked";

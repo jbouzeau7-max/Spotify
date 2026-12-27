@@ -7,7 +7,7 @@ one in Safari then opens the web page. This optional extra is a Safari extension
 
 **On a Mac.**
 
-    make release SAFARI_LINKS=1       # works with PIXIE=1, CLOVER=1 and EEVEE_ICONS=1 too
+    make release SAFARI_LINKS=1       # works with CLOVER=1 and EEVEE_ICONS=1 too
 
 `scripts/pipeline.sh <ipa> --safari-links` does the same. A build without it has neither the extension, nor its URL scheme,
 nor its settings row.

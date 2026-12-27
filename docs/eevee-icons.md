@@ -8,7 +8,7 @@ extra: an IPA has them only when you ask for them.
 
 **On a Mac.**
 
-    make release EEVEE_ICONS=1       # works with PIXIE=1 and CLOVER=1 too
+    make release EEVEE_ICONS=1       # works with CLOVER=1 too
 
 `scripts/pipeline.sh <ipa> --eevee-icons` does the same.
 

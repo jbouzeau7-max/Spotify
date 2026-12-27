@@ -50,6 +50,7 @@ static NSString *const kCMU =
 
 UIViewController *SGLicensesPage(void) {
     SGModRow *mod = SGLinkRow(@"Vitrine", @"GNU General Public License v3.0", @"https://www.gnu.org/licenses/gpl-3.0.html");
+    SGModRow *original = SGLinkRow(@"The original Vitrine", @"By My-Name-Is-Jeff · GNU GPL v3.0", @"https://github.com/My-Name-Is-Jeff/vitrine");
     SGModRow *bs2b = SGLinkRow(@"libbs2b", @"Crossfeed · MIT License", @"https://github.com/alexmarsev/libbs2b");
     SGModRow *wdl = SGLinkRow(@"WDL", @"Liveprog's EEL2 · zlib License", @"https://github.com/justinfrankel/WDL");
     // EeveeSpotify's repo was taken down, so the row opens the license both projects are under.
@@ -64,7 +65,7 @@ UIViewController *SGLicensesPage(void) {
     SGModRow *match = SGLinkRow(@"Vitrine DJ's match file", @"Embeat Track2Vec · MIT License", @"https://github.com/gdstudio-org/Embeat");
     SGModRow *cmu = SGLinkRow(@"CMU Pronouncing Dictionary", @"Highlight rhymes · BSD License", @"https://github.com/cmusphinx/cmudict");
     return [[SGModPage alloc] initWithTitle:@"Licenses" intro:@"The mod's own license, and the code from others it includes." sections:@[
-        SGSection(nil, @[mod]),
+        SGNotedSection(nil, @[mod, original], @"This is a modified edition of Vitrine by My-Name-Is-Jeff, which is built on spoti.pw by Vojtěch Škopek. NOTICE.md on GitHub lists what changed."),
         SGNotedSection(nil, @[eevee], @"By whoeevee (whoeevee/EeveeSpotify), under the GNU General Public License v3.0, as Vitrine is."),
         SGNotedSection(nil, @[bs2b], [@"Copyright (c) 2005 Boris Mikhaylov\n\n" stringByAppendingString:kMIT]),
         SGNotedSection(nil, @[wdl], [@"Copyright (C) 2004-2013 Cockos Incorporated\nCopyright (C) 1999-2003 Nullsoft, Inc.\n\n"

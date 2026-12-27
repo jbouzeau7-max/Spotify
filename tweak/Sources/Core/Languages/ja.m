@@ -2531,5 +2531,8 @@ const char *const SGLanguage_ja[] = {
     "What you have now stays under Earlier settings.", "現在の設定は「以前の設定」に残ります。",
     "Plays from where you stopped.", "中断したところから再生します。",
     "Double-tap to dismiss.", "ダブルタップで閉じます。",
+    "The original Vitrine", "オリジナルのVitrine",
+    "By My-Name-Is-Jeff · GNU GPL v3.0", "作者: My-Name-Is-Jeff · GNU GPL v3.0",
+    "This is a modified edition of Vitrine by My-Name-Is-Jeff, which is built on spoti.pw by Vojtěch Škopek. NOTICE.md on GitHub lists what changed.", "これはMy-Name-Is-Jeff作のVitrineの改変版です。VitrineはVojtěch Škopek作のspoti.pwを基にしています。変更点はGitHubのNOTICE.mdに記載されています。",
     0,
 };

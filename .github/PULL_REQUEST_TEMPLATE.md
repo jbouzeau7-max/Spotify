@@ -2,7 +2,7 @@
 
 <!-- One or two sentences. Link the issue it fixes, if any. -->
 
-**Commit type:** <!-- feat, fix or perf bump version.txt and fill CHANGELOG.md; chore, refactor and docs stay out (the Releases bullet in AGENTS.md) -->
+**Commit type:** <!-- feat, fix, perf, chore, refactor, docs or ci (the Releases bullet in AGENTS.md) -->
 
 **Look:** <!-- Native, Redesigned, both, or neither when it changes no screen (AGENTS.md, Two looks) -->
 

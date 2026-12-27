@@ -35,11 +35,10 @@
                                 Spotify's extensions), install.sh (sign + install), find-ipa.sh (the IPA
                                 the Makefile builds from), record-trees.py, record-session.py,
                                 dump-log.sh, extract-flags.py, make-rhymes.py (Highlight rhymes' table, from the CMU
-                                Pronouncing Dictionary), check.sh (every check below but Clover's and Pixie's, and the C tests: `make
+                                Pronouncing Dictionary), check.sh (every check below but Clover's, and the C tests: `make
                                 check`), check-harnesses.sh (runs the harnesses that run on the Mac; --apps builds the simulator ones), check-layers.sh (the one-way imports between layers),
                                 check-traps.sh (the known traps of AGENTS.md a script can see), check-clover.py (what
-                                Clover looks up in the tweak is there; --clover builds only), check-pixie.py (the same for
-                                Pixie; --pixie builds only), check-settings.py (each list
+                                Clover looks up in the tweak is there; --clover builds only), check-settings.py (each list
                                 or dictionary setting has its place in an export), check-mistakes.py and check-change.py (mistakes made more than once), check-languages.py
                                 (checks that the translation tables hold the same English lines), phone.py (the
                                 phone driver's client, see Diagnostics); tests/, C tests of plain C code that build
@@ -50,23 +49,12 @@
                                 Bonjour services are added to Spotify's own list by pipeline.sh)
     vendor/                     AutoFLEX deb; audio/, the third-party C of the audio effects (libbs2b, WDL's EEL2) and
                                 the EEL2 parser of the mod's own, built by its own Makefile into a static library the
-                                tweak links (its README names the upstream commits and the licenses); vitrine-pixie/ and clover/, the two
-                                optional extras (docs/pixie.md, docs/clover.md)
+                                tweak links (its README names the upstream commits and the licenses); clover/, the
+                                optional extra (docs/clover.md)
     ipa/, out/                  decrypted Spotify IPA in, built IPAs out (both gitignored)
 
 `tweak/Sources/Shared/Flags/SGFlagList.m` is generated from the IPA and gitignored, as are the
 recorded trees: both are read out of Spotify's own binary and belong to whoever built them.
-
-`scripts/pipeline.sh <decrypted.ipa> --pixie` adds the Pixie companion and its native patches.
-The build first uses an exact executable profile when available. Otherwise it discovers candidates
-from instruction patterns and related functions, validates their layouts and allocates executable
-padding within branch range. It stops if a required match is missing or ambiguous. A match and a
-successful build do not establish that Spotify's behavior works on that version; test it on device.
-For discovered targets, queue-flag diagnostics, audio source-graph diagnostics and the test-only
-provider lookup remain unavailable until their layouts are independently verified.
-Pixie finds the tweak's functions by name, and `scripts/check-pixie.py` stops such a build when one is gone.
-See [Pixie integration and version updates](pixie.md) for the build flow, runtime paths,
-device checks and instructions for adapting a new Spotify build.
 
 `scripts/pipeline.sh <decrypted.ipa> --clover` adds Clover's shader effects, a dylib of its own that finds the tweak's
 functions, classes and ivars by name. `scripts/check-clover.py` stops such a build when a name it needs is gone, so a
@@ -127,23 +115,9 @@ A feature is a directory in its layer holding everything about one area of the a
 
 Shared:
 
-    AdBlock/      EeveeSpotify's ad blocking: the ad and upsell services silenced (AdServices.x), ad components out of the
-                  Hub JSON (AdHubs.x) and the feeds (Feeds.m, by the identifiers in a section and never its titles), Premium pop-ups dropped (AdPopups.x), and the responses
-                  rewritten on the way in (AdNetwork.x, Premium.m over the protobuf walker in Protobuf.m; the account requests it
-                  holds back go through while nobody is signed in and for 30 s after, checked by harness/ad-network/). The core's ad
-                  config gets a valid answer with no ad slots, since the core asks again and again after an empty one, and the ad
-                  tracking it saved to send again is dropped at launch. Crossfade and automix are switched on in the player core, the core and Settings both kept on the audio.crossfade
-                  prefs rather than the account's Playback Settings, and crossfade's switch kept in step with its
-                  slider (Crossfade.x). The same rewrite switches music videos on: the core plays them without its
-                  Premium check and the player draws Switch to video (the chip on 9.1.78 on the Simulator, the
-                  video itself on 9.2.4 on a phone).
-                  With Spoof Premium on, RadioModes.m enables shuffle and repeat for radio/autoplay in either look:
-                  only restrictions made entirely of radio, endless_context and autoplay are allowed.
-                  Raw reason sets remain intact when Spotify copies its state. Positive radio evidence survives
-                  empty optimistic updates only for the same playbackId/contextURI; explicit non-radio reasons revoke it. The matching
-                  command's ESP request gets overrideRestrictions before the core receives it; other restrictions
-                  and commands stay as Spotify supplied them. The hooks install together only when the expected
-                  runtime signatures match. Checked by harness/radio-modes/; its README records device evidence.
+    HomeFeed/     what a look hides taken out of Home's feed as it arrives, before Spotify builds it (HomeFeed.x, HomeFeed.m
+                  over the protobuf walker in Core/Protobuf.m; what counts as a preview is HomePreviews.m's), and the
+                  video carousel of Search switched off. Checked by harness/home-feed/
     SponsorBlock/ skipping sponsored segments and filler in podcasts via the community API (sponsor.ajay.app),
                   observed through PlayerState.x and skipped via SPTPlayer/SGKaraokeSeek, with an undo toast
                   (SGSponsorBlockToast.m) and category settings. The banner is dimmed as the tab bar is over something bright
@@ -1115,18 +1089,12 @@ Shared:
                   ⌘→ and ⌘← skip, added to the root view controller's commands and given back while text is typed
     LyricsMeanings/ what the lines mean: Genius's annotations on the song, from its web endpoints, which take no key,
                   matched by their text to the lines the lyrics view shows, whichever source those came from
-    SongDNA/      Spotify's SongDNA flags forced on while Spoof Premium is on (SongDNA.x)
     Toasts/       Spotify's toast timer put in the run loop's common modes as well, so a toast goes when its time is
                   up while a finger holds the screen (ToastTimer.x)
     RatingPrompt/ Spotify's own rate-the-app prompt never shown: its service is kept from starting the controller that
                   asks (RatingPrompt.x)
     Lossless/     a local FLAC or ALAC file of the same recording played in place of Spotify's sound (SGLossless.h
                   lists its files); see Lossless below
-    Pixie/        Pixie's functions that either look calls, found with dlsym as Pixie may not be in the IPA (the
-                  player menu's track download, the artist header's picker; PixieDownloads.h), and the lyrics of
-                  Pixie's downloads written into Spotify's offline lyrics table (OfflineLyrics.x), and Pixie's list in Spotify's
-                  Download Center (DownloadCenter.x); see docs/pixie.md
-
     VitrineDJ/    a DJ made on the phone, played in Spotify's DJ screen in place of Spotify's own: the picker
                   (SGDJSets.m), what a request means (SGDJRequest.m, SGDJReading.swift), the sentences and the voice
                   that says them (SGDJLines.m, SGDJVoice.m, SGDJTalk.m), Spotify's two messages it answers (SGDJMessages.m), what it
@@ -1153,11 +1121,8 @@ Native:
                   against harness/local-files/lyrics/. And the file's own cover where the player shows
                   Spotify's placeholder (LocalCover.x)
     Home/         the Home gradient, Home's sections and pills hidden (HomeDeclutter.x; the previews are taken out of the feed, as the
-                  redesign's are: Shared/AdBlock/HomePreviews.m), the Home and Library pages
+                  redesign's are: Shared/HomeFeed/HomePreviews.m), the Home and Library pages
     Playlist/     the playlist header and pills, hidden one switch each
-    Artist/       Pixie's optional artist picker opens from the header when its presenter is loaded, the artist
-                  URI resolves and there is room beside More. The redesign checks the same presenter in its own
-                  header. Both pass the artist URI, display name and presenting controller.
     Album/, Artist/ their pages' parts hidden, and the cover or photo behind their headers
 
 Redesigned:
@@ -1819,8 +1784,7 @@ App:
                    kept, since a clock put back must not make the newest the first to go. Checked by
                    harness/settings-history/
     Onboarding/    the welcome page over Home on the first launch, opening on the logo in glass, with Redesigned UI,
-                   a No ads switch that sets Hide ads, Hide Premium offers and Spoof Premium together (off leaves each as it is;
-                   on, like a changed look, ends the tour in a restart, as all are read at launch), a SponsorBlock switch
+                   (a changed look ends the tour in a restart, as it is read at launch), a SponsorBlock switch
                    for podcast episodes, and under "Easy to miss"
                    a card of pointers, each what it is and where in Mod Settings: Split Tabs (with the redesign picked),
                    Lyrics (sources, lyrics for every track, the redesign's live preview with it picked) and AirPods
@@ -1897,8 +1861,7 @@ Documents/Lossless folder (Files app › Spotify › Lossless) plays in place of
   opened, brings Spotify's sound back in mid-song, so Spotify's quality is not lowered while Stage is on.
 - **Not yet:** Karaoke and speeds other than 1 keep Spotify's sound; the first 4 s after each start, seek or
   resume are Spotify's; a silent block drops the anchor until the next try. Sources that download files are a
-  design only: [Lossless sources](lossless-sources.md), [addons](lossless-addons.md),
-  [playback investigation](lossless-playback.md), [prototype history](lossless-prototype.md).
+  left out of this edition; see the [playback investigation](lossless-playback.md) and the [prototype history](lossless-prototype.md).
 
 ## Vitrine DJ
 
@@ -1907,8 +1870,9 @@ Spotify has a DJ that picks songs and talks between them, but its server refuses
 Spotify's lists, and takes requests such as "music for work". It works in both looks. While it is on, a Premium account does not
 get Spotify's DJ either.
 
-To use it, switch it on in Vitrine settings › DJ, restart Spotify, and tap Vitrine DJ, a row the mod adds to Your Library. On a Free account it was tried only with Spoof Premium on, the
-mod's setting that makes the app act as if the account had Premium. The player then looks as it
+To use it, switch it on in Vitrine settings › DJ, restart Spotify, and tap Vitrine DJ, a row the mod adds to Your Library. Vitrine's author ran it on a Free account whose app
+was made to act as a Premium one, which this edition does not do, so on a Free account Spotify's own limits hold and it is not known how far
+it gets. The player then looks as it
 does for Spotify's DJ, with a DJ button that opens a sheet. There the listener types a request or asks for other songs. The DJ goes on until something
 else is played.
 
@@ -2403,7 +2367,7 @@ First up, {song} by {artist}." The other songs are not introduced. DJ voice is a
 
 ### What was tested, and what was not
 
-Vitrine DJ was run in the iOS Simulator on 2026-12-22 and 2026-12-23, on a Free account with the mod's Spoof Premium switch on. "Works" means that it was seen in the app, its log or Spotify's queue. The simulator was muted.
+Vitrine DJ was run in the iOS Simulator on 2026-12-22 and 2026-12-23, on a Free account with a switch of the original mod on that made the app act as a Premium one, which this edition does not have. "Works" means that it was seen in the app, its log or Spotify's queue. The simulator was muted.
 
 On an iPhone (15 Pro, Spotify 9.2.10, 2026-12-22) the listener's queue worked, also after Spotify was closed, with the code of commit 7c89cb56. A build
 of 2026-12-23 introduced its sets there, but too late. The voice's timing was changed after that, and the new timing was not run on an iPhone.
@@ -2436,7 +2400,7 @@ Not run, or only in part:
 - **Moving the DJ to another device while it plays** (Spotify 9.1.90, two simulators, once each way): a move to the device on which the DJ was started
   worked. A move away from it failed: Spotify's device list showed the other device as "Unavailable". The cause is not known.
 - **Not this song:** the X, its place and its tap were checked in `harness/player` (`refuse`), and what it teaches in `harness/vitrine-dj`. The user ran the X on a phone on 2026-12-24: it skips. That undo plays the song again was checked in `harness/vitrine-dj` only, against a stand-in for Spotify's player, and not in Spotify.
-- **Accounts:** a Premium one, and a Free one without Spoof Premium, were not tried. Neither was signing in to another account.
+- **Accounts:** a Premium one, and a Free one as this edition leaves it, were not tried. Neither was signing in to another account.
 - **Your All-Time Top Songs,** a playlist beside the yearly ones: the account did not have it.
 - **An AI service:** tried with a stand-in server, never with a real key.
 - **Apple's on-device model,** which reads requests that Spotify's search does not understand, never ran inside the app, because the simulators have it
@@ -2589,8 +2553,7 @@ Spotify's own through.
     make release    # the same without FLEX
     make install    # build without FLEX, sign with your certificate, install over USB or Wi-Fi
     make install FLEX=1   # the same with FLEX, which is what make trees reads through
-    make release PIXIE=1  # with Pixie (docs/pixie.md); build and install take PIXIE=1 too
-    make release CLOVER=1 # with Clover (docs/clover.md), the same way
+    make release CLOVER=1 # with Clover (docs/clover.md); build and install take CLOVER=1 too
     make quick      # rebuild only the tweak into the app the last make install made, sign, install (seconds)
     make trees      # record view trees screen by screen (FLEX build open on the phone, USB)
     make session    # clean trees, as many snapshots per screen as you like: Enter saves, n goes to the next screen
@@ -2620,14 +2583,15 @@ A line that is right as it is says why in a comment on the line before, in the f
 `// posted on main: <who posts it>`, `// timer: exact (<why>)`, `// alloc: <why>`, `// display link: 60 Hz (<why>)`,
 `// appearance: <why not dark>` or `// logged: <why it is safe>`.
 
-On every pull request and push to main, .github/workflows/checks.yml runs `make check` on Linux.
+On every pull request and every push to main or a `claude/` branch, .github/workflows/checks.yml runs `make check` on Linux.
 Of the C tests in scripts/tests/, accent-presets.c checks the accent color constants in SGPrefs.h, dsp-filters.c holds the Graphic EQ,
 DDC and equalizer math of SGDSPFilters.m to what SGDSPFilters.h promises, with scripts/tests/shim standing in for
-Accelerate, and translation-language-codes.c checks SGTranslationCodes.h. A pull request is also built on a Mac
-as release.yml builds main, with an empty flag table in place of the one read from Spotify, with the
-lock screen add-on, and runs the Foundation test of SGLRU. A job beside it runs `scripts/check-harnesses.sh --build-only`:
-a harness that no longer compiles or links fails the pull request, and one that builds and then fails is only named, since
-most are arm64 programs and the runner is an Intel Mac. `make check-harnesses` on a Mac fails for both, and leaves the log of each failure in out/harness-failed/. release.yml, checks.yml and build-ipa.yml check out Theos at one pinned commit, bumped in all three on purpose.
+Accelerate, loop-part.c plays songs through with a part that repeats, and translation-language-codes.c checks SGTranslationCodes.h. Two more
+jobs run on a Mac: `build` compiles and links the tweak with the lock screen add-on, with an empty flag table in place of the one
+read from Spotify, and runs the Foundation test of SGLRU; `harnesses` runs `scripts/check-harnesses.sh`, then builds the simulator ones
+with `--apps`, on an arm64 runner, since most are arm64 programs. A harness that no longer builds, or builds and then fails, fails the job.
+`make check-harnesses` on a Mac does the same and leaves the log of each failure in out/harness-failed/. checks.yml and build-ipa.yml check
+out Theos at one pinned commit, bumped in both on purpose.
 
 ## Diagnostics
 
@@ -2728,7 +2692,7 @@ The main page (`modSettingsPage` in App/ModSettings.x) groups its rows under hea
 | Screens | Home, Library, Albums, Artists, Player, Lyrics, DJ and Podcasts, with Search in the redesign and Playlists in the native look |
 | Sound & vibrations | Karaoke, Stage, Audio effects, AutoMix, Vibrations |
 | Outside Spotify | Lock screen, Live Activity (iOS 17 and later), AirPods gestures, Safari links (only while its extension is in the app) |
-| No heading | Premium, ads & privacy |
+| No heading | Privacy & tips |
 | Advanced | API keys, Labs, All flags |
 | More | Listening stats, About |
 
@@ -2894,8 +2858,8 @@ point used up the listener's own first queued song, so the skip waits for the qu
 on another device, offline, with a sleep timer for a song's end, or where the state's restrictions forbid the skip, the queue or the seek; in a pause it waits until the song goes on. It is another play to Spotify, which can list the song twice in its recent plays;
 Listening stats keep one. Previous goes to the song's first entry before the song before it. A lower level waits for the next song. A song that is downloaded, or cached at
 a bitrate no lower than the one picked, keeps its file (9.2.10: 0x109f891e0, 0x1099b50e8; the level is asked for through a getter as the file is chosen, 0x109f2cd1c, not kept with the queue). While `playback-settings.use_playback_settings_audio_quality` is on, the core takes the Wi-Fi level
-from the account's Playback Settings and ignores the preference; Spoof Premium keeps it and the page's own flag off, as for crossfade and gapless (AdBlock/Premium.m). Without Spoof Premium such an account's picks on Wi-Fi are not heard.
-Very High is there when the account's `audio-quality` is 1 or more, which is what the page locks it by (2 adds Lossless there); Spoof Premium leaves that attribute alone. Lossless is
+from the account's Playback Settings and ignores the preference; such an account's picks on Wi-Fi are not heard.
+Very High is there when the account's `audio-quality` is 1 or more, which is what the page locks it by (2 adds Lossless there). Lossless is
 left to the page, which asks about it first. With Data Saver on, Spotify lowers the cellular level itself and the page greys it out, so the menu has only the page then, and also
 while Spotify plays on another device. The chip is touched 44 points high, but the bar above keeps its own touches, and the play button below all but the 10 points under the chip; the log says who got each touch on the chip or within 16 points of it, and when the menu opens; harness/player-quality/),
 Show choruses (on by default, PlayerChorus.h lists its files: each chorus still ahead as a soft lighter stretch in the progress bar, and "Chorus" with two chevrons between the times, which goes to the next one and is gone once the last has begun; portrait, landscape, the AI DJ's player and the player styles; only for a song whose loaded lyrics name their parts, as Apple Music's TTML does (SGLyricsChoruses in Shared/Lyrics/LyricsChorus.m, kept with the lines as `c`), so nothing is asked for or guessed, and lyrics saved before this have none until they are fetched again; a light tap as the scrubber passes a chorus's start; the native look has none of it),
@@ -2937,15 +2901,13 @@ applying as it changes; Output control's Balance slider (L 100 to R 100, catchin
 the gradient (the wash behind the top of Home, its color, at three strengths and four heights), a switch for each part of
 Home, on while it shows, and the Home flags; Playlists, the same for the playlist header, buttons and pills; Albums and Artists, the same for
 their parts; and Library, its flags. The DJ button and its badge are on the DJ page. Podcasts, under either look, has SponsorBlock and its SponsorBlock settings page, and Trim
-silence and the time it saved, and Rewind after a pause. Then Premium, ads & privacy
-(EeveeSpotify's Hide ads and its Hide upsells, here Hide Premium offers, in the native look hiding the video carousel in Search, and
-an Ad and offer flags page under them, every switch there but Reduce interventions forcing a flag Spotify ships on to off;
-Spoof Premium; Block telemetry; Clean shared links; Keep Jam auto-invite off; then Blocked so far, a page of what the ad
-blocking and the telemetry blocking have stopped) and Labs (features Spotify built and did not ship,
+silence and the time it saved, and Rewind after a pause. Then Privacy & tips (Block telemetry; Clean shared links; Keep
+Jam auto-invite off; the tips Spotify pops up, by its own flags for them; then what the telemetry blocking has stopped) and
+Labs (features Spotify built and did not ship,
 AI Chat (Martini) first). Last, All flags, Spotify's remote-config flags with a search field and an
 Auto / Off / On control per flag (a text field for the number and text ones), and About: Updates
 (the row reads out where the build stands and opens the changelog of everything newer than it, read
-from the releases Release Please cuts, with Check now, the release to get, all the releases and Tell
+from this repo's GitHub Releases, with Check now, the release to get, all the releases and Tell
 me when one is out, the sheet a newer release brings up a few seconds after Spotify opens), the
 build and Spotify's version (the build's with its commit, plus a time when it had uncommitted changes, from
 `scripts/build-stamp.sh`; empty without a git checkout), the site and the repo, What's New and the welcome tour again, Delete saved keys and Reset all

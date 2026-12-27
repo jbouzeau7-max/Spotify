@@ -18,7 +18,42 @@ static NSString *sg_family;   // the chosen family iOS carries
 static NSArray<UIFontDescriptor *> *sg_faces;   // or the faces of the imported one
 static NSSet<NSString *> *sg_namesakes;   // the imported faces that carry a name of Spotify's, its old Circular for one
 static NSCache<NSNumber *, UIFont *> *sg_weights;   // the imported face made for each weight, which stays good when its file is replaced
-static NSCache<NSString *, UIFont *> *sg_made;   // the font made for each request of Spotify's: its name, size and weight
+
+// What a request asks for, the key of the fonts made. Every text of the app asks, and writing the request out as a string
+// to look it up cost more than the look.
+typedef NS_ENUM(NSInteger, SGFontRequest) { SGFontByName, SGFontByDescriptor, SGFontSystem, SGFontSystemRegular, SGFontSystemBold };
+@interface SGFontAsk : NSObject {
+    @public
+    SGFontRequest request;
+    NSString *name;
+    CGFloat size;
+    double weight;   // kNoWeight for a request that leaves it to the name
+}
+@end
+static const double kNoWeight = -100;
+
+@implementation SGFontAsk
+- (NSUInteger)hash {
+    return name.hash ^ ((NSUInteger)(fabs(size) * 64) << 8) ^ ((NSUInteger)((weight + 200) * 1024) << 24) ^ (NSUInteger)request;
+}
+- (BOOL)isEqual:(id)object {
+    if (self == object) return YES;
+    if (![object isKindOfClass:SGFontAsk.class]) return NO;
+    SGFontAsk *other = object;
+    return request == other->request && size == other->size && weight == other->weight && (name == other->name || [name isEqualToString:other->name]);
+}
+@end
+
+static SGFontAsk *ask(SGFontRequest request, NSString *name, CGFloat size, double weight) {
+    SGFontAsk *made = [SGFontAsk new];
+    made->request = request;
+    made->name = [name copy];
+    made->size = size;
+    made->weight = weight;
+    return made;
+}
+
+static NSCache<SGFontAsk *, UIFont *> *sg_made;   // the font made for each request of Spotify's
 
 // A font name ("SpotifyMixUI-Bold") or family name ("Spotify Mix UI", which is how Spotify's text components ask) of
 // Spotify's: the family name has spaces, and matching only the font name left most of the app in Spotify's font.
@@ -40,13 +75,24 @@ static NSNumber *weightAsked(NSDictionary *attributes) {
 }
 
 // "CircularSp-Bold", "SpotifyMixUITitle-Arab-Extrabold": the weight is the last word.
-static UIFontWeight weightOf(NSString *name) {
+static UIFontWeight weightIn(NSString *name) {
     NSString *last = [[name componentsSeparatedByString:@"-"].lastObject lowercaseString];
     if ([last containsString:@"black"] || [last containsString:@"extrabold"] || [last containsString:@"heavy"]) return UIFontWeightHeavy;
     if ([last containsString:@"bold"]) return UIFontWeightBold;
     if ([last containsString:@"medium"]) return UIFontWeightMedium;
     if ([last containsString:@"light"]) return UIFontWeightLight;
     return UIFontWeightRegular;
+}
+
+// Asked for with each font made, and Spotify's names are a handful.
+static UIFontWeight weightOf(NSString *name) {
+    static NSCache<NSString *, NSNumber *> *known;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ known = [NSCache new]; });
+    if (!name) return UIFontWeightRegular;
+    NSNumber *weight = [known objectForKey:name];
+    if (!weight) [known setObject:weight = @(weightIn(name)) forKey:[name copy]];
+    return weight.doubleValue;
 }
 
 static UIFontDescriptorSystemDesign designOf(SGAppFont font) {
@@ -155,7 +201,7 @@ static CGFloat fitScale(UIFontWeight weight) {
 %hook UIFont
 + (UIFont *)fontWithName:(NSString *)name size:(CGFloat)size {
     if (!spotifys(name)) return %orig;
-    NSString *key = [NSString stringWithFormat:@"%@ %a", name, size];
+    SGFontAsk *key = ask(SGFontByName, name, size, kNoWeight);
     UIFont *font = [sg_made objectForKey:key];
     if (!font && (font = systemFor(name, size * fitScale(weightOf(name))))) [sg_made setObject:font forKey:key];
     return font ?: %orig;
@@ -172,7 +218,7 @@ static CGFloat fitScale(UIFontWeight weight) {
     if (!weight && [sg_namesakes containsObject:name]) return %orig;
     CGFloat asked = size > 0 ? size : descriptor.pointSize;
     if (sg_redesigned && (weight ? weight.doubleValue : weightOf(name)) == UIFontWeightRegular) asked = rowSize(asked);
-    NSString *key = [NSString stringWithFormat:@"%@ %a %@", name, asked, weight];
+    SGFontAsk *key = ask(SGFontByDescriptor, name, asked, weight ? weight.doubleValue : kNoWeight);
     UIFont *font = [sg_made objectForKey:key];
     if (!font) {
         CGFloat points = asked * fitScale(weight ? weight.doubleValue : weightOf(name));
@@ -185,9 +231,9 @@ static CGFloat fitScale(UIFontWeight weight) {
 }
 %end
 
-static UIFont *designedCached(UIFont *font, CGFloat size, UIFontWeight weight, NSInteger kind) {
+static UIFont *designedCached(UIFont *font, CGFloat size, UIFontWeight weight, SGFontRequest request) {
     if (sg_font < SGAppFontRounded || !font) return font;
-    NSString *key = [NSString stringWithFormat:@"design:%ld:%a:%g", (long)kind, size, weight];
+    SGFontAsk *key = ask(request, nil, size, weight);
     UIFont *cached = [sg_made objectForKey:key];
     if (cached) return cached;
     UIFont *made = designed(font);
@@ -200,17 +246,17 @@ static UIFont *designedCached(UIFont *font, CGFloat size, UIFontWeight weight, N
 %hook UIFont
 + (UIFont *)systemFontOfSize:(CGFloat)size weight:(UIFontWeight)weight {
     UIFont *font = %orig;
-    return designedCached(font, size, weight, 0);
+    return designedCached(font, size, weight, SGFontSystem);
 }
 
 + (UIFont *)systemFontOfSize:(CGFloat)size {
     UIFont *font = %orig;
-    return designedCached(font, size, 0, 1);
+    return designedCached(font, size, 0, SGFontSystemRegular);
 }
 
 + (UIFont *)boldSystemFontOfSize:(CGFloat)size {
     UIFont *font = %orig;
-    return designedCached(font, size, 0, 2);
+    return designedCached(font, size, 0, SGFontSystemBold);
 }
 %end
 %end

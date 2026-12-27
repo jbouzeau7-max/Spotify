@@ -204,8 +204,8 @@ static void applyBackdrop(UIView *layout) {
 %hook UIImageView
 - (void)setImage:(UIImage *)image {
     %orig;
-    if (!image || ![self.superview.accessibilityIdentifier isEqualToString:@"EditableHeaderArtworkElement.ImageView"]
-        || !SGFlag(SGKeyPlaylistBackdrop, NO)) return;
+    if (!image || !SGFlag(SGKeyPlaylistBackdrop, NO)
+        || ![self.superview.accessibilityIdentifier isEqualToString:@"EditableHeaderArtworkElement.ImageView"]) return;
     for (UIView *v = self.superview; v; v = v.superview) {
         if (!SGClassNamed(v.class, @"HeaderContentLayout")) continue;
         if (playlistHeaderOf(v)) applyBackdrop(v);
@@ -219,7 +219,10 @@ static void applyBackdrop(UIView *layout) {
 %hook UIStackView
 - (void)layoutSubviews {
     %orig;
-    if ([self.accessibilityIdentifier isEqualToString:@"HeaderActionsRow"] && anyButtonSwitch() && playlistHeaderOf(self)) applyActions(self);
+    // Every row of the app lays out through here: whether a switch is on is kept until a setting changes.
+    static SGPrefsAnswer anySwitch;
+    if (!SGPrefsAnswered(&anySwitch, anyButtonSwitch)) return;
+    if ([self.accessibilityIdentifier isEqualToString:@"HeaderActionsRow"] && playlistHeaderOf(self)) applyActions(self);
 }
 %end
 

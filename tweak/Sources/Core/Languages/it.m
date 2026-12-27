@@ -2553,5 +2553,9 @@ const char *const SGLanguage_it[] = {
     "No plays on this date in earlier years.", "Nessun ascolto in questa data negli anni passati.",
     "To see earlier years, import Spotify's data export in Listening stats.", "Per vedere gli anni passati, importa l'esportazione dati di Spotify in Statistiche di ascolto.",
     "Share as a picture", "Condividi come immagine",
+    "Louder", "Più forte",
+    "6 dB more, peaks held back by the limiter", "6 dB in più, picchi contenuti dal limiter",
+    "Loud and clear", "Forte e chiaro",
+    "Bass and voices forward, 5 dB more", "Più bassi e voci, 5 dB in più",
     0,
 };

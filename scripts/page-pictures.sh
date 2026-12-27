@@ -39,10 +39,22 @@ picture this-day-empty 10 $stats erase young select=2.1 dump
 picture share 16 $stats erase history select=0.2 dump share
 file=$(find "$(xcrun simctl get_app_container "$phone" $stats data)" -name Vitrine.png | head -1)
 if [ -n "$file" ]; then cp "$file" "$OUT/share-file.png"; else echo "share: no picture was drawn"; failed=1; fi
+# While the share sheet is looked into: how wide it opens as the mod presents it, and in a few plain ways.
+xcrun simctl install "$phone" harness/share-sheet/build/sim/ShareSheetHarness.app || exit 1
+for kind in mod plain style traits source window late plain; do
+    xcrun simctl launch --terminate-running-process --stderr="$PWD/$OUT/sheet-$kind.log" "$phone" com.vitrine.sharesheetharness $kind > /dev/null
+    [ $kind = late ] && sleep 4
+    sleep 11
+    xcrun simctl io "$phone" screenshot "$OUT/sheet-$kind.png" > /dev/null 2>&1
+    grep -a '\[harness\]' "$OUT/sheet-$kind.log" | sed "s/.*\[harness\]/$kind:/"
+done
+
 # A small copy of each in the log, for who can read that and no artifact.
 for picture in "$OUT"/*.png; do
     sips -Z 900 -s format jpeg -s formatOptions 45 "$picture" --out "$OUT/small.jpg" > /dev/null
+    echo "::group::$(basename "$picture")"
     echo "picture $(basename "$picture" .png) $(base64 -i "$OUT/small.jpg" | tr -d '\n')"
+    echo "::endgroup::"
 done
 rm -f "$OUT/small.jpg"
 exit $failed

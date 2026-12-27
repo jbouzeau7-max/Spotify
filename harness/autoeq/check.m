@@ -109,6 +109,11 @@ static void checkPresets(void) {
     SGDSPLoadBuiltInPreset((NSInteger)[names indexOfObject:@"Concert hall"]);
     check(SGDSPSwitch(SGKeyDSPReverb) && SGDSPNumber(SGKeyDSPReverbPreset) == 7
           && [SGDSPReverbPresetNames()[7] isEqualToString:@"Large hall"], @"Concert hall: the Large hall reverb");
+    SGDSPLoadBuiltInPreset((NSInteger)[names indexOfObject:@"Louder"]);
+    check(SGDSPNumber(SGKeyDSPPostGain) == 6 && SGDSPNumber(SGKeyDSPLimiterThreshold) == -0.5 && !SGDSPSwitch(SGKeyDSPReverb) && !SGDSPSwitch(SGKeyDSPEqualizer),
+          @"Louder: 6 dB more under the limiter, nothing else on");
+    SGDSPLoadBuiltInPreset((NSInteger)[names indexOfObject:@"Loud and clear"]);
+    check(SGDSPNumber(SGKeyDSPPostGain) == 5 && SGDSPSwitch(SGKeyDSPEqualizer) && SGDSPSwitch(SGKeyDSPCompander), @"Loud and clear: the equalizer and the compander with its gain");
     // The user's own: everything, the Graphic EQ too.
     SGDSPLoadBuiltInPreset((NSInteger)[names indexOfObject:@"Late night"]);
     NSArray<NSNumber *> *eq = SGDSPGains(SGKeyDSPEqualizerGains);

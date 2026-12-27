@@ -49,6 +49,8 @@ static const SGDSPPresetName kBuiltIn[] = {
     {@"Warm analog", @"Tube warmth, a warm equalizer"},
     {@"Headphone comfort", @"Crossfeed, a softer top"},
     {@"Wide stereo", @"Stereo widening"},
+    {@"Louder", @"6 dB more, peaks held back by the limiter"},
+    {@"Loud and clear", @"Bass and voices forward, 5 dB more"},
 };
 
 static NSArray<NSNumber *> *equalizer(NSString *preset) {
@@ -71,6 +73,12 @@ static NSDictionary<NSString *, id> *builtInValues(NSInteger index) {
         case 5: return @{SGKeyDSPCrossfeed: @YES, SGKeyDSPCrossfeedMode: @2, SGKeyDSPEqualizer: @YES,
                          SGKeyDSPEqualizerGains: @[@0, @0, @0, @0, @0, @0, @0, @0, @0, @0, @-1, @-2, @-2, @-3, @-3]};
         case 6: return @{SGKeyDSPStereoWide: @YES, SGKeyDSPStereoWideLevel: @75};
+        // Spotify turns loud masters down, by 5 dB and more, so most of the gain is room their peaks left. The limiter
+        // takes the rest: harness/audio-effects measures both at that level.
+        case 7: return @{SGKeyDSPPostGain: @6, SGKeyDSPLimiterThreshold: @-0.5, SGKeyDSPLimiterRelease: @120};
+        case 8: return @{SGKeyDSPEqualizer: @YES, SGKeyDSPEqualizerGains: @[@1, @2, @2, @1, @0, @-1, @-1.5, @-1, @0, @0.5, @1.5, @2, @1.5, @1.5, @1],
+                         SGKeyDSPCompander: @YES, SGKeyDSPCompanderGains: @[@0.1, @0.2, @0.2, @0.2, @0.2, @0.2, @0.1],
+                         SGKeyDSPPostGain: @5, SGKeyDSPLimiterThreshold: @-0.5, SGKeyDSPLimiterRelease: @120};
     }
     return nil;
 }

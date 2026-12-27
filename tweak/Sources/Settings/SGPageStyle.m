@@ -682,8 +682,16 @@ void SGAskToErase(NSString *title, NSString *message, NSString *button, void (^t
 void SGShareFile(NSURL *file, UIActivityViewControllerCompletionWithItemsHandler done) {
     UIActivityViewController *sheet = [[UIActivityViewController alloc] initWithActivityItems:@[file] applicationActivities:nil];
     if (done) sheet.completionWithItemsHandler = done;
-    // The window, since a menu this was chosen in can still be the top controller, and takes its view away with it.
-    sheet.popoverPresentationController.sourceView = SGTopController().view.window;
+    // On an iPad it is a popover and needs a place: the middle of the window, since a menu this was chosen in can still be
+    // the top controller, and takes its view away with it. A phone gets none. From iOS 26 on the sheet goes beside its
+    // place there too, and beside the whole window it was squeezed into a strip at the edge.
+    if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
+        UIPopoverPresentationController *popover = sheet.popoverPresentationController;
+        UIView *window = SGTopController().view.window;
+        popover.sourceView = window;
+        popover.sourceRect = CGRectMake(CGRectGetMidX(window.bounds), CGRectGetMidY(window.bounds), 0, 0);
+        popover.permittedArrowDirections = 0;
+    }
     SGPresentAfterMenu(sheet);
 }
 

@@ -2553,5 +2553,9 @@ const char *const SGLanguage_vi[] = {
     "No plays on this date in earlier years.", "Không có lượt phát nào vào ngày này trong những năm trước.",
     "To see earlier years, import Spotify's data export in Listening stats.", "Để xem những năm trước, hãy nhập dữ liệu Spotify đã xuất trong Thống kê nghe.",
     "Share as a picture", "Chia sẻ dưới dạng ảnh",
+    "Louder", "To hơn",
+    "6 dB more, peaks held back by the limiter", "Thêm 6 dB, bộ giới hạn giữ các đỉnh",
+    "Loud and clear", "To và rõ",
+    "Bass and voices forward, 5 dB more", "Nổi âm trầm và giọng hát, thêm 5 dB",
     0,
 };

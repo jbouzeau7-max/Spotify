@@ -21,6 +21,7 @@ and 471 in turn, 512, and a mix down to single frames), and each check prints a 
 - reverb tails by preset, stereo widening (mono stays mono), crossfeed (mono stays mono, presets lightest to
   strongest), the tube (level kept, 2nd over 3rd harmonic, aliases, its filters' delay), the compander (flat at 0,
   dynamics narrowed at +1 and widened at -1);
+- the presets Louder and Loud and clear over a song at -14 LUFS: 4 to 8 LU louder, with no peak past the limiter's -0.5 dBFS;
 - the six ambient sounds (rain, waves, wind; white, pink and brown noise), each played with no music: within 1 dB of
   -18 LUFS with the Level slider at 100%, 12 dB under that at 50%, and silent when the effect is off or the sleep
   timer has faded the music out;

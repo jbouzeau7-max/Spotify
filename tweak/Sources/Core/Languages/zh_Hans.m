@@ -2553,5 +2553,9 @@ const char *const SGLanguage_zh_Hans[] = {
     "No plays on this date in earlier years.", "往年的这一天没有播放记录。",
     "To see earlier years, import Spotify's data export in Listening stats.", "要查看往年，请在“收听统计”中导入 Spotify 的数据导出文件。",
     "Share as a picture", "以图片分享",
+    "Louder", "更响亮",
+    "6 dB more, peaks held back by the limiter", "提高 6 dB，由限制器压住峰值",
+    "Loud and clear", "响亮清晰",
+    "Bass and voices forward, 5 dB more", "突出低音与人声，提高 5 dB",
     0,
 };

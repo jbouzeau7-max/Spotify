@@ -54,11 +54,15 @@ void SGSkipIfPlaying(NSString *uri) {}
 NSString *SGKnownISRC(NSString *uri) { return nil; }
 void SGSpotifyISRC(NSString *uri, NSUInteger tries, void (^done)(NSString *isrc)) { done(nil); }
 
+// The notice is AlbumQueue.x's. Only this of it is called here.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wincomplete-implementation"
 @implementation SGAlbumQueueNotice
-+ (void)showIn:(UIView *)view title:(NSString *)title detail:(NSString *)detail symbol:(NSString *)symbol {
++ (void)showIn:(UIWindow *)window title:(NSString *)title detail:(NSString *)detail symbol:(NSString *)symbol {
     NSLog(@"[harness] notice: %@ / %@ (%@)", title, detail, symbol);
 }
 @end
+#pragma clang diagnostic pop
 
 @interface AppDelegate : UIResponder <UIApplicationDelegate>
 @property (nonatomic, strong) UIWindow *window;

@@ -190,7 +190,7 @@ static NSString *const kFails = @"exclamationmark.circle", *const kPlays = @"che
 static NSDictionary<NSString *, NSString *> *sOutcome;   // of what the last shortcut asked for, nil until it is known
 static void tell(NSString *title, NSString *detail, NSString *symbol) {
     // What plays is told of just before it does, and -began:again:sets: comes after.
-    if (![symbol isEqualToString:kPlays]) sOutcome = @{[symbol isEqualToString:kFails] ? @"failed" : @"said": title};
+    if (![symbol isEqualToString:kPlays]) sOutcome = @{[symbol isEqualToString:kFails] ? @"failed" : @"said": title ?: @""};
     sWaits = 0;
     sWaiting = nil;
     [SGAlbumQueueNotice showIn:nil title:title detail:detail symbol:symbol];

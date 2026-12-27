@@ -98,7 +98,9 @@ static void rememberStock(NSArray<UITab *> *tabs) {
             if (@available(iOS 26.1, *))
                 objc_setAssociatedObject(tab, &kSelectedImageKey, [tab.selectedImage imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate], OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         }
-        [order addObject:identOf(tab)];
+        // One Spotify gives no title has no name to be known by, and keeps its place as it is.
+        NSString *ident = identOf(tab);
+        if (ident) [order addObject:ident];
     }
     if (order.count && ![order isEqualToArray:SGRNavbarStock()]) SGRSetNavbarStock(order);
 }
@@ -165,7 +167,9 @@ static NSArray<UITab *> *composedTabs(UITab *open, NSString **prominent) {
     if (!kept) for (UITab *tab in tabs) if (hasPage(tab) && ![entries[identOf(tab)][SGRNavbarHidden] boolValue]) kept = kept ?: tab;
     if (!kept) kept = firstPage(tabs.array);
     for (UITab *tab in sg_stockTabs) {
-        NSDictionary *entry = entries[identOf(tab)] ?: @{SGRNavbarID: identOf(tab)};
+        NSString *ident = identOf(tab);
+        if (!ident) continue;
+        NSDictionary *entry = entries[ident] ?: @{SGRNavbarID: ident};
         if (tab != kept && tab != apart && [entry[SGRNavbarHidden] boolValue]) {
             if (tab == open) sg_leaving = YES;
             else [tabs removeObject:tab];

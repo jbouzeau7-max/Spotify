@@ -782,6 +782,13 @@ void SGRHomeTintFridayBanner(UIView *banner, UIImage *image) {
     });
 }
 
+// By place in the list. A cell on its way out has none and goes last: compare: takes no missing place.
+static NSComparisonResult byPlace(UICollectionView *list, UICollectionViewCell *a, UICollectionViewCell *b) {
+    NSIndexPath *first = [list indexPathForCell:a], *second = [list indexPathForCell:b];
+    if (first && second) return [first compare:second];
+    return first ? NSOrderedAscending : second ? NSOrderedDescending : NSOrderedSame;
+}
+
 // The filter's HomePageView is replaced by Spotify when entering Music; the
 // header controller survives. Find the *current* page under this controller,
 // not the superview of our last (weak) tint, which belongs to the old filter.
@@ -1011,7 +1018,7 @@ static void layoutTint(UIView *view) {
         if (!legacy) continue;
         UICollectionView *collection = (UICollectionView *)sub;
         NSArray<UICollectionViewCell *> *cells = [collection.visibleCells sortedArrayUsingComparator:^NSComparisonResult(UICollectionViewCell *a, UICollectionViewCell *b) {
-            return [[collection indexPathForCell:a] compare:[collection indexPathForCell:b]];
+            return byPlace(collection, a, b);
         }];
         for (UICollectionViewCell *cell in cells) {
             if (cell.hidden || cell.contentView.hidden) continue;
@@ -1611,7 +1618,7 @@ static void probeFridayContent(UIView *host) {
         if (![view isKindOfClass:UICollectionView.class]) continue;
         UICollectionView *collection = (UICollectionView *)view;
         NSArray<UICollectionViewCell *> *cells = [collection.visibleCells sortedArrayUsingComparator:^NSComparisonResult(UICollectionViewCell *left, UICollectionViewCell *right) {
-            return [[collection indexPathForCell:left] compare:[collection indexPathForCell:right]];
+            return byPlace(collection, left, right);
         }];
         NSIndexPath *headingPath = nil;
         for (UICollectionViewCell *cell in cells) {

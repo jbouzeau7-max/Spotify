@@ -230,7 +230,7 @@ static void signedIn(NSString *name) {
     %orig;
     if (NSThread.isMainThread && sWriting) return;
     NSMutableArray<NSArray<NSString *> *> *songs = [NSMutableArray array];
-    for (id track in [[request valueForKey:@"nextTracksArray"] valueForKey:@"contextTrack"]) [songs addObject:@[[track valueForKey:@"uri"], [track valueForKey:@"uid"]]];
+    for (id track in [[request valueForKey:@"nextTracksArray"] valueForKey:@"contextTrack"]) [songs addObject:@[[track valueForKey:@"uri"] ?: @"", [track valueForKey:@"uid"] ?: @""]];
     NSString *revision = [[request valueForKey:@"queueRevision"] stringValue];
     dispatch_async(dispatch_get_main_queue(), ^{ [sKeeper listenerSet:songs revision:revision]; });
 }

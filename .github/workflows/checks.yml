@@ -10,6 +10,8 @@ on:
     branches: [main, 'claude/**']
   workflow_dispatch:
 
+# A pull request from a branch of this repository has had each commit checked as it was pushed: only one from a fork runs
+# again. The same commit used to run up to three times at once, and GitHub gives up on a job that finds no Mac in 15 minutes.
 permissions:
   contents: read
 
@@ -20,6 +22,7 @@ concurrency:
 
 jobs:
   checks:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
       # With the commit before, which check-change.py compares with.
@@ -35,6 +38,7 @@ jobs:
   # binary, which is not here, so an empty one is written: it compiles every user of the table, and only the All flags
   # page would show nothing.
   build:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: macos-26-intel
     env:
       THEOS: ${{ github.workspace }}/theos
@@ -97,6 +101,7 @@ jobs:
   # Every harness, beside the build so neither waits for the other. This Mac has an Apple chip, as most harnesses are
   # arm64 programs: they run here, and one that fails fails the job. The simulator apps are only built.
   harnesses:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: macos-26
     timeout-minutes: 60
     env:

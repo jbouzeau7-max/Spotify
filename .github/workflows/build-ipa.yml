@@ -57,7 +57,7 @@ jobs:
         with:
           xcode-version: latest-stable
 
-      # Pinned with release.yml's and checks.yml's, and bumped in all three on purpose.
+      # Pinned with checks.yml's, and bumped in both on purpose.
       - uses: actions/checkout@v5
         with:
           repository: theos/theos

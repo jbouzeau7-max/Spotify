@@ -60,7 +60,8 @@ Ce que cette édition ajoute à Vitrine 1.0.0-beta.30 :
 - **Anciens réglages** : les 12 derniers états de tes réglages sont gardés avant un import, avant une réinitialisation et une fois
   par jour s'ils ont changé. On y revient en un geste.
 - **Des corrections** : plusieurs plantages possibles évités, données séparées par compte, minuteries inutiles arrêtées, textes
-  non traduits, affichage de droite à gauche. Le détail est dans le [journal](CHANGELOG.md).
+  non traduits, affichage de droite à gauche. Le détail est dans la
+  [liste des changements](CHANGEMENTS.md).
 
 ## Ce qui n'y est pas
 

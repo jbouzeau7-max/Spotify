@@ -19,7 +19,6 @@ Les versions de cette édition. Celles de Vitrine jusqu'à la 1.0.0-beta.30 sont
 ### Fixes
 
 * **artwork:** what is no frame in a moving cover's video is left out, where it could close Spotify, and a clip that fails leaves no file behind
-* **sharing:** the share sheet of a file, lyrics or a song is whole again on iOS 26, where it was a strip at the edge of the screen
 * **home:** a possible crash when a cell leaves Home's list while its header is drawn
 * **navbar:** a possible crash at launch when Spotify gives a tab without a title
 * **performance:** the accent color, the app's font and the playlist switches ask less of the phone for each color, text and row drawn

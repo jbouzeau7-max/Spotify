@@ -1,0 +1,123 @@
+# scripts/check.sh (`make check`) on every pull request: the checks the tweak's Makefile runs before every build, and
+# the C tests under scripts/tests and harness/. None of them needs Theos or a Mac, so a contributor learns of a layer or
+# language-table problem before an IPA build does. The tweak is also built on a Mac, so a change that does not compile or
+# link is caught, Swift included, and the harnesses run there.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a branch makes its earlier runs moot; runs on main each finish.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      # With the commit before, which check-change.py compares with.
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+
+      # The same command as on a developer's machine, so a check cannot be in one place alone.
+      - name: Checks
+        run: make check
+
+  # The tweak built as build-ipa.yml builds it, with the same Theos and tools. The flag table is read out of Spotify's
+  # binary, which is not here, so an empty one is written: it compiles every user of the table, and only the All flags
+  # page would show nothing.
+  build:
+    runs-on: macos-26-intel
+    env:
+      THEOS: ${{ github.workspace }}/theos
+    steps:
+      # With the commit before, which check-nullable.py names the new lines by.
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
+        with:
+          xcode-version: latest-stable
+
+      # Pinned with build-ipa.yml's, and bumped in both on purpose, so a change in Theos shows up as its own commit.
+      - uses: actions/checkout@v5
+        with:
+          repository: theos/theos
+          ref: cdc3404953920f96877a4701ed083f64616d7d4c
+          path: theos
+          submodules: recursive
+
+      - name: Install tools
+        run: |
+          brew install make
+          python3 -m pip install --break-system-packages git+https://github.com/asdfzxcvbn/pyzule-rw.git@740d3716dcd98c20c000f12cdb88f1f0b2a533a4
+          # cyan brings an ldid for each kind of Mac. Homebrew's is compiled on an Intel one, OpenSSL with it, for half an hour.
+          ln -s "$(python3 -c 'import cyan; print(cyan.__path__[0])')/tools/Darwin/$(uname -m)/ldid" /usr/local/bin/ldid
+          command -v ldid
+          command -v lzma
+
+      - name: Flag table
+        run: |
+          cat > tweak/Sources/Shared/Flags/SGFlagList.m <<'EOF'
+          // An empty stand-in for the flag table scripts/extract-flags.py reads out of a Spotify IPA, for a
+          // build that only has to compile.
+          #import "Flags.h"
+
+          const SGFlagDef SGFlagTable[] = {
+              {"", SGFlagUnknown, 0, 0, 0},
+          };
+          const NSUInteger SGFlagCount = 0;
+          EOF
+
+      - name: Build
+        shell: bash   # with pipefail, so tee does not hide a build that failed
+        run: env -u MAKELEVEL gmake -C tweak clean package SG_STRICT=1 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      # From the build's own warnings, so nothing compiles twice.
+      - name: No new nil where none may be
+        run: python3 scripts/check-nullable.py "$RUNNER_TEMP/build.log"
+
+      # The add-on reads the tweak's headers.
+      - name: Build Vitrine Addon
+        run: env -u MAKELEVEL gmake -C addons/haptics clean package THEOS_PACKAGE_SCHEME=rootless
+
+      # The checks job runs the rest; Foundation is a Mac's.
+      - name: Checks on a Mac
+        run: make check
+
+  # Every harness, beside the build so neither waits for the other. This Mac has an Apple chip, as most harnesses are
+  # arm64 programs: they run here, and one that fails fails the job. The simulator apps are only built.
+  harnesses:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      THEOS: ${{ github.workspace }}/theos
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
+        with:
+          xcode-version: latest-stable
+
+      - uses: actions/checkout@v5
+        with:
+          repository: theos/theos
+          ref: cdc3404953920f96877a4701ed083f64616d7d4c
+          path: theos
+          submodules: recursive
+
+      - name: Harnesses run
+        run: ./scripts/check-harnesses.sh
+
+      - name: Simulator harnesses build
+        if: ${{ !cancelled() }}
+        run: ./scripts/check-harnesses.sh --apps

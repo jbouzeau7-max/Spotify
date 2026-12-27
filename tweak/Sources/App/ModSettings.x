@@ -687,4 +687,5 @@ static void attachDrawerRow(UICollectionView *list) {
     SGRegisterPages();
     SGCheckSigningOnce();
     SGWatchForUpdates();
+    SGKeepDaysSettings();
 }

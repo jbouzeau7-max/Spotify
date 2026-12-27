@@ -322,6 +322,16 @@ static void checkTimes(void) {
     SGTimes *ahead = SGTimesOver(daily, SGSpanOfPastDays(7, now, prague), now, prague);
     CHECK(ahead.plays == 8 && [ahead.parts[6] isEqual:@120000], "a play dated after now counts today");
 
+    // Days in a row: three in October over the night the clock goes back, then the days up to now.
+    NSArray<SGPlay *> *october = @[heardAt(at(prague, 2026, 10, 24, 23, 59)), heardAt(at(prague, 2026, 10, 25, 0, 1)), heardAt(at(prague, 2026, 10, 25, 23, 59)), heardAt(at(prague, 2026, 10, 26, 0, 0))];
+    SGRun ended = SGRunOfDays(october, now, prague), before = SGRunOfDays([october arrayByAddingObject:heardAt(at(prague, 2026, 12, 23, 1, 0))], now, prague);
+    SGRun two = SGRunOfDays([october arrayByAddingObjectsFromArray:@[heardAt(now), heardAt(at(prague, 2026, 12, 23, 1, 0)), heardAt(now + 86400)]], now, prague);
+    SGRun none0 = SGRunOfDays(@[], now, prague);
+    CHECK(ended.now == 0 && ended.longest == 3, "days in a row: three in October, none now: %ld, %ld", (long)ended.now, (long)ended.longest);
+    CHECK(before.now == 1 && before.longest == 3, "days in a row: yesterday's go on while today has no play: %ld", (long)before.now);
+    CHECK(two.now == 2 && two.longest == 3, "days in a row: today counts, a play dated tomorrow does not: %ld", (long)two.now);
+    CHECK(!none0.now && !none0.longest, "days in a row: none without a play");
+
     // One song, artist or album.
     int64_t first = at(prague, 2026, 2, 3, 10, 0), last = at(prague, 2026, 11, 30, 23, 30);
     NSArray<SGPlay *> *mine = @[play(last, 60000, @"Song", @"Artist", @"Album"), play(first, 50000, @"SONG", @"artist", @"Single"), play(first + 60, 40000, @"Other", @"Artist", @"Album"),

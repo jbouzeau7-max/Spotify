@@ -1,6 +1,6 @@
 // The player's more menu gets Speed and pitch, under either look: one row in Spotify's own context menu
-// sheet that opens, right there in the sheet, onto two sliders, the playback speed and the pitch
-// (SpeedPitch.x applies them).
+// sheet that opens, right there in the sheet, onto the sliders of the playback speed and the pitch
+// (SpeedPitch.x applies them), and at their end the part of the song that repeats (SGLoop.h).
 //
 // The sheet is Spotify's ContextMenu_InternalImpl.ContextMenuViewController, a table of its rows
 // (ContextMenuTableView, sized to its content). Its rows come from Swift item factories with no way in,
@@ -42,6 +42,7 @@
 #import "Shared/SponsorBlock/SGSponsorBlockEditor.h"
 #import "KaraokePanel.h"
 #import "PanelParts.h"
+#import "SGLoop.h"
 #import "SpeedPitch.h"
 
 // A menu this soon after the more button's tap is the player's.
@@ -87,6 +88,8 @@ static char kBlockKey, kDecidedKey, kWatchedKey, kShownAtKey, kRowsInKey;
     UISlider *_speed, *_pitch, *_reverb;   // theirs
     UILabel *_followsName, *_keepsName;
     UISwitch *_follows, *_keeps;
+    UILabel *_loopName;
+    UIButton *_loop;   // each tap sets the next end of the part that repeats (SGLoop.h)
     SGKaraokePanel *_karaoke;
     UIView *_animatedRow;
     UISwitch *_animated;
@@ -108,9 +111,9 @@ static char kBlockKey, kDecidedKey, kWatchedKey, kShownAtKey, kRowsInKey;
     return line;
 }
 
-// The three sliders, Pitch follows speed and Keep speed & pitch for song.
+// The three sliders, Pitch follows speed, Keep speed & pitch for song and the part that repeats.
 - (CGFloat)panelHeight {
-    return _speedLine.height + _pitchLine.height + _reverbLine.height + 2 * kSwitchRowHeight + SGPanelBottom;
+    return _speedLine.height + _pitchLine.height + _reverbLine.height + 3 * kSwitchRowHeight + SGPanelBottom;
 }
 
 // A row under the block: its glyph, its name and its switch, in that order (placeSwitchRow).
@@ -181,7 +184,20 @@ static char kBlockKey, kDecidedKey, kWatchedKey, kShownAtKey, kRowsInKey;
     _keeps.accessibilityLabel = _keepsName.text;
     _keeps.accessibilityHint = SGL(@"The song starts with this speed and pitch each time. Other songs keep theirs.");
     [_keeps addTarget:self action:@selector(keepsChanged) forControlEvents:UIControlEventValueChanged];
-    for (UIView *view in @[_followsName, _follows, _keepsName, _keeps]) [_panel addSubview:view];
+    _loopName = SGPanelLabel(SGPanelDigits(nameFont), SGPanelPrimary());
+    _loopName.adjustsFontSizeToFitWidth = YES;
+    _loopName.isAccessibilityElement = NO;   // the button says it
+    _loop = [UIButton buttonWithType:UIButtonTypeSystem];
+    _loop.titleLabel.font = SGPanelFont(UIFontTextStyleSubheadline, UIFontWeightSemibold, largest);
+    _loop.titleLabel.adjustsFontSizeToFitWidth = YES;
+    _loop.titleLabel.minimumScaleFactor = 0.6;
+    _loop.tintColor = SGPanelPrimary();
+    [_loop setTitleColor:SGPanelPrimary() forState:UIControlStateNormal];
+    [_loop setTitleColor:[SGPanelPrimary() colorWithAlphaComponent:0.4] forState:UIControlStateHighlighted];
+    _loop.contentHorizontalAlignment = UIControlContentHorizontalAlignmentTrailing;
+    [_loop addTarget:self action:@selector(loopTapped) forControlEvents:UIControlEventTouchUpInside];
+    for (UIView *view in @[_followsName, _follows, _keepsName, _keeps, _loopName, _loop]) [_panel addSubview:view];
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(showValues) name:SGLoopDidChangeNotification object:nil];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(songChanged) name:SGPlayerSongSpeedDidChangeNotification object:nil];
 
     if (SGSingMenuOffered()) {
@@ -290,6 +306,10 @@ static void placeSwitchRow(UIView *row, CGFloat y, CGFloat width) {
         line[0].frame = CGRectMake(side, y, CGRectGetMinX(line[1].frame) - side - SGPanelGrid, kSwitchRowHeight);
         y += kSwitchRowHeight;
     }
+    // The button is as wide as its words, up to six tenths of the row.
+    CGFloat inner = width - 2 * side, words = MIN(ceil([_loop.titleLabel sizeThatFits:CGSizeZero].width), inner * 0.6);
+    _loop.frame = CGRectMake(width - side - words, y, words, kSwitchRowHeight);
+    _loopName.frame = CGRectMake(side, y, MAX(0, inner - words - SGPanelGrid), kSwitchRowHeight);
 
     CGFloat below = sg_open ? CGRectGetMaxY(_panel.frame) : kRowHeight;
     _karaoke.frame = CGRectMake(0, below, width, _karaoke.height);
@@ -396,10 +416,25 @@ static NSString *pitchText(float pitch) {
     _pitch.accessibilityValue = following ? SGL(@"Follows speed") : pitch == 0 ? SGL(@"Original pitch")
                                 : [NSString stringWithFormat:pitch > 0 ? SGL(@"%.0f semitones up") : SGL(@"%.0f semitones down"), fabsf(pitch)];
 
+    BOOL loops = SGLoopOffered();
+    NSString *part = SGLoopTimes(), *next = SGLoopNextTitle();
+    _loopName.text = part ?: SGL(@"Repeat a part");
+    _loop.enabled = loops;
+    _loop.alpha = _loopName.alpha = loops ? 1 : 0.4;
+    if (![next isEqualToString:[_loop titleForState:UIControlStateNormal]]) {
+        [UIView performWithoutAnimation:^{
+            [self->_loop setTitle:next forState:UIControlStateNormal];
+            [self->_loop layoutIfNeeded];
+        }];
+        [self setNeedsLayout];
+    }
+    _loop.accessibilityValue = SGLoopSpokenTimes();
+
     NSMutableArray<NSString *> *changed = [NSMutableArray array];
     if (_shownSpeed != 1) [changed addObject:speedText(_shownSpeed)];
     if (pitch != 0) [changed addObject:[pitchText(pitch) stringByAppendingString:@" st"]];
     if (_shownReverb > 0) [changed addObject:SGL(@"Reverb")];
+    if (SGLoopOn()) [changed addObject:part];
     _summary.text = sg_open ? nil : [changed componentsJoinedByString:@"  "];
     _row.accessibilityLabel = [[@[SGL(@"Speed and pitch")] arrayByAddingObjectsFromArray:changed] componentsJoinedByString:@", "];
     _row.accessibilityValue = sg_open ? SGL(@"Expanded") : SGL(@"Collapsed");
@@ -540,6 +575,12 @@ static NSString *pitchText(float pitch) {
     SGPlayerSetSongKeepsSpeed(_keeps.on);
     SGPlayFeedback(SGFeedbackDetent);
     [self refresh];
+}
+
+- (void)loopTapped {
+    SGLoopTap();
+    SGPlayFeedback(SGFeedbackDetent);
+    UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, _loop);
 }
 
 - (void)resetSpeed {

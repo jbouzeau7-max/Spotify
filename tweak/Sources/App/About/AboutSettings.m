@@ -1,6 +1,7 @@
 #import "Core/SGCore.h"
 #import "Settings/SGPageStyle.h"
 #import "About.h"
+#import "SettingsHistory.h"
 #import "App/Onboarding/Onboarding.h"
 #import "Shared/SponsorBlock/SGSponsorBlockContribute.h"
 #import "Shared/AutoMix/AutoMix.h"
@@ -32,6 +33,7 @@ static void sweep(void) {
 }
 
 static void resetAll(void) {
+    SGKeepSettings(SGKeptBeforeReset);
     // Spotify's own settings that AutoMix and Lossless changed go back first, while the keys that hold them are there.
     dispatch_async(SGSpotifyPreferencesQueue(), ^{
         SGAutoMixApply(NO);
@@ -42,7 +44,7 @@ static void resetAll(void) {
 
 static void confirmReset(void) {
     UIAlertController *alert = [UIAlertController alertControllerWithTitle:SGL(@"Reset All Settings?")
-                                                                  message:SGL(@"Every setting goes back to how Spotify came, flag overrides and the tab bar layout are cleared, and Spotify restarts with the mod doing nothing until asked. Spotify's own settings are untouched.")
+                                                                  message:[NSString stringWithFormat:@"%@\n\n%@", SGL(@"Every setting goes back to how Spotify came, flag overrides and the tab bar layout are cleared, and Spotify restarts with the mod doing nothing until asked. Spotify's own settings are untouched."), SGL(@"What you have now stays under Earlier settings.")]
                                                            preferredStyle:UIAlertControllerStyleAlert];
     [alert addAction:[UIAlertAction actionWithTitle:SGL(@"Reset and Restart") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) { resetAll(); }]];
     [alert addAction:[UIAlertAction actionWithTitle:SGL(@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
@@ -105,6 +107,7 @@ UIViewController *SGAboutPage(void) {
         SGSection(nil, @[
             withSymbol(SGActionRow(@"Export settings", nil, ^{ SGExportSettings(); }), @"square.and.arrow.up"),
             withSymbol(SGActionRow(@"Import settings", nil, ^{ SGImportSettings(); }), @"square.and.arrow.down"),
+            withSymbol(SGPageRow(@"Earlier settings", ^UIViewController *{ return SGEarlierSettingsPage(); }), @"clock.arrow.circlepath"),
             withSymbol(SGStatActionRow(@"Share diagnostics", @"For a bug report: versions, blocked telemetry, this launch's log and Spotify's config. Song names can show.",
                                        ^NSString *{ return SGPreparingDiagnostics() ? @"Preparing…" : nil; },
                                        ^{ SGShareDiagnostics(weakPage, ^{ [weakPage readValues]; }); }), @"stethoscope"),

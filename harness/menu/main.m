@@ -21,6 +21,7 @@
 #import "Settings/SGPageStyle.h"
 #import "Shared/Player/KaraokePanel.h"
 #import "Shared/Player/PlayerState.h"
+#import "Shared/Player/SGLoop.h"
 #import "Shared/Player/SpeedPitch.h"
 #import "Shared/Sing/Sing.h"
 
@@ -51,6 +52,18 @@ static BOOL sg_follows = YES;
 BOOL SGPlayerPitchFollowsSpeed(void) { return sg_follows; }
 void SGSetPlayerPitchFollowsSpeed(BOOL follows) { sg_follows = follows; NSLog(@"[harness] pitch follows speed %d", follows); }
 static BOOL sg_animated;
+// The part that repeats: each tap goes on by one step, as SGLoop.m does.
+NSNotificationName const SGLoopDidChangeNotification = @"spotifyglass.loopDidChange";
+static int sg_loopStep;
+void SGLoopTap(void) {
+    sg_loopStep = (sg_loopStep + 1) % 3;
+    [NSNotificationCenter.defaultCenter postNotificationName:SGLoopDidChangeNotification object:nil];
+}
+NSString *SGLoopNextTitle(void) { return @[@"Repeat from Here", @"Repeat to Here", @"Stop Repeating"][sg_loopStep]; }
+NSString *SGLoopTimes(void) { return sg_loopStep ? sg_loopStep == 1 ? @"1:12 –" : @"1:12 – 1:45" : nil; }
+NSString *SGLoopSpokenTimes(void) { return SGLoopTimes(); }
+BOOL SGLoopOn(void) { return sg_loopStep == 2; }
+BOOL SGLoopOffered(void) { return YES; }
 BOOL SGPlayerMenuOffersAnimatedArtwork(void) { return [NSProcessInfo.processInfo.arguments containsObject:@"animated"]; }
 BOOL SGPlayerMenuAnimatedArtwork(void) { return sg_animated; }
 void SGPlayerMenuSetAnimatedArtwork(BOOL on) { sg_animated = on; NSLog(@"[harness] animated artwork %d", on); }

@@ -19,12 +19,12 @@
 #import "Redesigned/Player/Player.h"
 #import "Shared/LyricsSources/LyricsSources.h"
 #import "Shared/Player/PodcastChapters.h"
+#import "Shared/Player/SGLoop.h"
 #import "Shared/Player/SleepTimer.h"
 #import "Shared/Sing/Sing.h"
 
 // The album footer is exercised by harness/album-queue and the Spotify simulator test. These
 // player-menu fixtures do not provide an album page or the shared album footer.
-void SGAlbumQueueInstall(UIViewController *menu) {}
 void SGBatchTranslationInstall(UIViewController *menu) {}
 void SGSongBlockInstall(UIViewController *menu) {}
 void SGStatsMenuInstall(UIViewController *menu) {}
@@ -177,6 +177,13 @@ SGSleepTimerMode SGSleepTimerCurrentMode(void) { return sg_timerSet; }
 NSDate *SGSleepTimerEnd(void) { return nil; }
 void SGSetSleepTimer(SGSleepTimerMode mode, NSTimeInterval seconds) { sg_timerSet = mode; }
 void SGSleepTimerNoteNativeCleared(void) {}
+// Repeat from Here: each pick goes on by one step, as SGLoop.m does.
+static int sg_loopStep;
+void SGLoopTap(void) { sg_loopStep = (sg_loopStep + 1) % 3; }
+NSString *SGLoopNextTitle(void) { return @[@"Repeat from Here", @"Repeat to Here", @"Stop Repeating"][sg_loopStep]; }
+NSString *SGLoopTimes(void) { return sg_loopStep ? sg_loopStep == 1 ? @"1:12 –" : @"1:12 – 1:45" : nil; }
+BOOL SGLoopOn(void) { return sg_loopStep == 2; }
+BOOL SGLoopOffered(void) { return YES; }
 UIView *SGRPinnedMoreRecentButton(void) { return nil; }
 void SGRPinnedMoreSpend(void) {}
 @class SGRMirrorButton;

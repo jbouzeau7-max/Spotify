@@ -157,6 +157,23 @@ SGTimes *SGTimesOver(NSArray<SGPlay *> *plays, SGSpan span, int64_t now, NSCalen
     return times;
 }
 
+SGRun SGRunOfDays(NSArray<SGPlay *> *plays, int64_t now, NSCalendar *calendar) {
+    Wall wall = {INT64_MIN, 0};
+    NSTimeZone *zone = calendar.timeZone;
+    int64_t today = dayOf(wallTime(now, zone, &wall));
+    NSMutableIndexSet *days = [NSMutableIndexSet indexSet];
+    for (SGPlay *play in plays) {
+        int64_t day = dayOf(wallTime(play.end, zone, &wall));
+        if (day >= 0 && day <= today) [days addIndex:(NSUInteger)day];
+    }
+    __block SGRun run = {0, 0};
+    [days enumerateRangesUsingBlock:^(NSRange range, BOOL *stop) {
+        run.longest = MAX(run.longest, (NSInteger)range.length);
+        if ((int64_t)NSMaxRange(range) >= today) run.now = (NSInteger)range.length;
+    }];
+    return run;
+}
+
 #pragma mark - one song, artist or album
 
 // Whether a name is `wanted`, letter case aside. A name is lowercased once, not at each of its plays.

@@ -73,6 +73,15 @@ SGModRow *SGSigningExpiryRow(void);   // "Signed until …", nil without a profi
 // what is set and restarting.
 void SGExportSettings(void);
 void SGImportSettings(void);
+// The settings a file of them has: every key of the mod's but this install's own state.
+NSDictionary<NSString *, id> *SGCurrentSettings(void);
+// Keeps the settings as they are under `reason` (SettingsHistory.h), and once a launch those of the day.
+void SGKeepSettings(NSString *reason);
+void SGKeepDaysSettings(void);
+NSString *SGSettingsHistoryFolder(void);
+// Puts `settings` in place of those there are, which are kept under `reason` first, and restarts Spotify.
+void SGReplaceSettings(NSDictionary<NSString *, id> *settings, NSString *reason);
+UIViewController *SGEarlierSettingsPage(void);   // EarlierSettings.m
 // A text file for a bug report through the share sheet: the versions, the look, the telemetry counts and this
 // launch's log lines. No account details or settings
 // values beyond the switches named; the log can name songs played. Lines name no file, headphone, receiver or server

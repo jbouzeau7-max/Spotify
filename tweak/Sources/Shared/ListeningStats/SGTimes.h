@@ -38,6 +38,11 @@ typedef NS_ENUM(NSInteger, SGStep) { SGStepDay, SGStepMonth, SGStepYear };
 
 SGTimes *SGTimesOver(NSArray<SGPlay *> *plays, SGSpan span, int64_t now, NSCalendar *calendar);
 
+// Days in a row with a play on each of them: up to today, or up to yesterday while today has none yet, and the most there
+// ever were. Plays after today, of a clock that was put back since, do not count.
+typedef struct { NSInteger now, longest; } SGRun;
+SGRun SGRunOfDays(NSArray<SGPlay *> *plays, int64_t now, NSCalendar *calendar);
+
 typedef NS_ENUM(NSInteger, SGStatKind) { SGStatTrack, SGStatArtist, SGStatAlbum };
 
 // All there is on record of one song, artist or album.

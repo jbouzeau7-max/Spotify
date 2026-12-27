@@ -11,6 +11,7 @@
 #import "Settings/SGPageStyle.h"
 #import "About.h"
 #import "ImportShape.h"
+#import "SettingsHistory.h"
 #import "Redesigned/Player/Player.h"
 
 // Every key under the prefix travels, the way the reset sweeps them, so a new switch needs nothing
@@ -31,11 +32,29 @@ static void showAlert(NSString *title, NSString *message, UIAlertAction *confirm
     SGPresentAfterMenu(alert);
 }
 
-void SGExportSettings(void) {
+NSDictionary<NSString *, id> *SGCurrentSettings(void) {
     NSMutableDictionary *settings = [NSMutableDictionary dictionary];
     [storedDefaults() enumerateKeysAndObjectsUsingBlock:^(NSString *key, id value, BOOL *stop) {
         if (isSetting(key) && [NSJSONSerialization isValidJSONObject:@[value]]) settings[key] = value;
     }];
+    return settings;
+}
+
+NSString *SGSettingsHistoryFolder(void) {
+    return [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"Vitrine/Settings"];
+}
+
+void SGKeepSettings(NSString *reason) {
+    if (SGKeepSettingsState(SGSettingsHistoryFolder(), SGCurrentSettings(), reason, @(SG_VERSION), NSDate.date)) SGLog(@"settings: kept (%@)", reason);
+}
+
+// Some seconds into the launch, when nobody waits for it.
+void SGKeepDaysSettings(void) {
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 20 * NSEC_PER_SEC), dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{ SGKeepSettings(SGKeptDaily); });
+}
+
+void SGExportSettings(void) {
+    NSDictionary *settings = SGCurrentSettings();
     NSDictionary *file = @{
         @"mod": @(SG_VERSION),
         @"spotify": [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"] ?: @"unknown",
@@ -160,6 +179,16 @@ static void importSettings(NSDictionary *settings) {
     SGRestartSpotify();
 }
 
+void SGReplaceSettings(NSDictionary<NSString *, id> *settings, NSString *reason) {
+    SGKeepSettings(reason);
+    // Spotify goes back to its own transitions first: with them kept as saved, the next launch would take the new
+    // AutoMix style as applied already.
+    dispatch_async(SGSpotifyPreferencesQueue(), ^{
+        SGAutoMixApply(NO);
+        dispatch_async(dispatch_get_main_queue(), ^{ importSettings(settings); });
+    });
+}
+
 @interface SGSettingsPicker : NSObject <UIDocumentPickerDelegate>
 @end
 
@@ -187,13 +216,9 @@ static const unsigned long long kMostSettings = 16 << 20;   // an export holds s
     }
     NSString *mod = [file[@"mod"] isKindOfClass:NSString.class] ? file[@"mod"] : @"unknown";
     NSString *message = [NSString stringWithFormat:SGL(@"Your settings are replaced by the file's, exported from version %@. Anything it does not have goes back to its default, and Spotify restarts."), mod];
+    message = [NSString stringWithFormat:@"%@\n\n%@", message, SGL(@"What you have now stays under Earlier settings.")];
     showAlert(SGL(@"Import Settings?"), message, [UIAlertAction actionWithTitle:SGL(@"Import and Restart") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
-        // Spotify goes back to its own transitions first: with them kept as saved, the next launch would take the file's
-        // AutoMix style as applied already.
-        dispatch_async(SGSpotifyPreferencesQueue(), ^{
-            SGAutoMixApply(NO);
-            dispatch_async(dispatch_get_main_queue(), ^{ importSettings(settings); });
-        });
+        SGReplaceSettings(settings, SGKeptBeforeImport);
     }]);
 }
 

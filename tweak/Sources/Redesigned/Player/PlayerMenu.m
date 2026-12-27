@@ -4,6 +4,8 @@
 //
 //     Speed, Pitch & Reverb   opens the sliders in a popover from the ⋯ (SGPlayerShowSpeedPitchPanel): speed,
 //                             pitch, reverb and Pitch follows speed, as on Spotify's sheet (issue #14)
+//     Repeat from Here        a part of the song over and over: a tap at its start, one at its end (Repeat to Here) and
+//                             one to stop (SGLoop.h), left out where Spotify lets nobody move in what plays
 //     Karaoke                 opens its switch and its levels in a popover from the ⋯ (issue #601, KaraokePanel.h), shown
 //                             only while it can run on what plays (SGSingMenuOffered)
 //     Sleep Timer             the mod's sleep timer submenu (5m–1h, End of Chapter on episodes with chapters,
@@ -28,6 +30,7 @@
 #import "Shared/Player/KaraokePanel.h"
 #import "Shared/Player/PlayerState.h"
 #import "Shared/Player/PodcastChapters.h"
+#import "Shared/Player/SGLoop.h"
 #import "Shared/Player/SleepTimer.h"
 #import "Shared/Player/SpeedPitch.h"
 #import "Shared/Lyrics/Lyrics.h"
@@ -680,8 +683,19 @@ static UIMenu *repeatMenu(void) {
     return menu;
 }
 
+static UIAction *loopItem(void) {
+    if (!SGLoopOffered()) return nil;
+    NSString *times = SGLoopTimes();
+    UIAction *item = [UIAction actionWithTitle:SGLoopNextTitle() image:symbol(SGLoopOn() ? @"xmark" : @"arrow.2.squarepath") identifier:nil
+                                       handler:^(__unused UIAction *action) { SGLoopTap(); }];
+    item.subtitle = times ?: SGL(@"A part, over and over");
+    return item;
+}
+
 static NSArray<UIMenuElement *> *playerItems(UIView *more) {
     NSMutableArray<UIMenuElement *> *items = [NSMutableArray arrayWithObject:soundMenu(more)];
+    UIAction *loop = loopItem();
+    if (loop) [items addObject:loop];
     UIAction *karaoke = karaokeItem(more);
     if (karaoke) [items addObject:karaoke];
     [items addObject:sleepTimerMenu()];

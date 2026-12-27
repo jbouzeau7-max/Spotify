@@ -177,18 +177,9 @@ Shared:
                   a pin taken away is forgotten. The drag is UIKit's own through Spotify's drag and drop delegate
                   (PinOrder.x). A hold without a move still opens the ⋯ menu, at the same time as before. VoiceOver
                   has Move earlier and Move later on each pin. A settings export leaves the order out
-    AlbumQueue/   With Spoof Premium on, adds Add to Queue to an album page's header menu when Spotify leaves
-                  that row out, under either look. The Creative Work page's template.creativeWork.uri is read
-                  by named Swift reflection and checked against the header's menu button; a track menu is
-                  never inferred from the page it happens to be on. Native marks the header button just before
-                  UIKit dispatches its registered touch-up or primary action (target/selector or UIAction);
-                  the redesign marks the original button before its pinned mirror fires it. One marker is
-                  consumed by one menu. Spotify's context resolver supplies the ordered track URIs, including
-                  repeats, then SPTPlayerQueueWrapperImpl's queueMultipleTracks:loggingParams: submits them
-                  with Spotify's own queue handling. Account attributes and restrictions are unchanged.
-                  A missing page or malformed response fails before submission; paginated answers are
-                  currently rejected rather than queueing part of an album. Checked by harness/album-queue/;
-                  Spotify 9.1.90 simulator evidence and the remaining device checks are in its README.
+    AlbumQueue/   the capsule under the Dynamic Island that says what came of something or offers to do something about
+                  it (SGAlbumQueueNotice), the album or playlist a page shows, read by named Swift reflection
+                  (AlbumPage.swift), and what counts as a Spotify album's or playlist's address (AlbumQueueContext.m)
     Privacy/      telemetry blocking and its counters, and the tracking taken off shared open.spotify.com links
                   (CleanLinks.x over the cleaner in CleanLinks.m). Keep Jam auto-invite off (JamInvites.x over
                   JamInvites.m, off by default): the server pushes each device's auto-invite state on
@@ -718,6 +709,12 @@ Shared:
                   Every play command passes SPTEsperantoCosmosTransport's callSingle: with the method Play (a playlist's rows
                   reach no method of the player), and one that names the song which then plays is a tapped row.
                   SGPlayPlace (SGPlace.h) starts a context at a song and second, for any caller.
+                  A part of a song that repeats (SGLoop.m, from the player's ⋯ menu and the Speed and pitch panel): the first tap
+                  marks where it starts, the second where it ends, the third ends it. What a tap does and when to look at
+                  the position next are plain C without Spotify (SGLoopPart.h, scripts/tests/loop-part.c): no timer
+                  repeats, one check is set for just before the end at the speed that plays, and it is set again after a
+                  seek, a pause or another speed. It ends with the song, the ad or the episode it was set in, and steps
+                  back through SponsorBlock and the sleep timer's end of track so that neither takes it for a new song.
                   The sleep timer (SleepTimer.m, set from the Live Activity, PlayerMenu.m's Sleep Timer menu, or
                   PodcastSleepTimerSheet.x's End of chapter row on Spotify's sleep timer sheet) pauses Spotify at a time,
                   at the end of the track, at the end of the podcast chapter (PodcastChapters.m reads DisplaySegments,
@@ -1093,6 +1090,8 @@ Shared:
                   under 30 s is marked vitrine_counted, or the import would drop it as a skip), which the import reads back and
                   which adds nothing imported again. Tested on the Mac against harness/listening-stats/, the page and the recorder in the
                   simulator against its sim/
+                  Days in a row and the longest run of them count days of the calendar with a play (SGRunOfDays,
+                  SGTimes.m), so a night when the clocks change is still one day. Today's run goes on until the day ends
     Connect/      Connect speakers on the Wi-Fi for a build signed without the multicast entitlement (Connect.h lists
                   its files): Bonjour, which needs only NSBonjourServices (plist/, merged with Spotify's own list by
                   pipeline.sh) and the Local Network permission, finds and resolves _spotify-connect._tcp; Spotify's
@@ -1813,6 +1812,12 @@ App:
                    release brings up on its own a few seconds after Spotify opens, once per release; backup, the
                    signing warning, the date the provisioning profile runs out (on the About page, and at the top of
                    Mod Settings for a free Apple ID's week) and the About page with the reset
+                   Earlier settings (EarlierSettings.m, SettingsHistory.m) lists the last 12 states of the settings, kept in
+                   Application Support/Vitrine/Settings before an import, before a reset, before going back to one of them,
+                   and once a day when they changed. Each says how many settings differ from now and goes back in one tap.
+                   They hold what an export holds, so no API key and no login. They are numbered in the order they were
+                   kept, since a clock put back must not make the newest the first to go. Checked by
+                   harness/settings-history/
     Onboarding/    the welcome page over Home on the first launch, opening on the logo in glass, with Redesigned UI,
                    a No ads switch that sets Hide ads, Hide Premium offers and Spoof Premium together (off leaves each as it is;
                    on, like a changed look, ends the tour in a restart, as all are read at launch), a SponsorBlock switch

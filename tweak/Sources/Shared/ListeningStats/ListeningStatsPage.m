@@ -10,10 +10,11 @@
 
 static NSString *const kPeriodNames[] = {@"Today", @"Past week", @"Past month", @"Past year", @"All time"};
 static const NSInteger kPeriodDays[] = {1, 7, 30, 365, 0};
-enum { kPeriods = 5 };
+enum { kPeriods = 5, kRunNow = kPeriods, kRunLongest, kSums };
 
-// The listening time of each period; nil before they are first in. The rows ask every second, so the plays are added
-// up again only when they changed or the minute did, and the last sums stand meanwhile. `filled` runs once new ones are in.
+// The listening time of each period, then the days in a row now and at most; nil before they are first in. The rows ask every
+// second, so the plays are added up again only when they changed or the minute did, and the last sums stand meanwhile.
+// `filled` runs once new ones are in.
 static NSArray<NSNumber *> *sums(void (^filled)(void)) {
     static NSArray<NSNumber *> *last;
     static NSUInteger changes;
@@ -26,13 +27,16 @@ static NSArray<NSNumber *> *sums(void (^filled)(void)) {
     changes = log.changes;
     minute = now / 60;
     [log withPlays:^(NSArray<SGPlay *> *plays) {
-        NSMutableArray<NSNumber *> *added = [NSMutableArray arrayWithCapacity:kPeriods];
+        NSMutableArray<NSNumber *> *added = [NSMutableArray arrayWithCapacity:kSums];
         NSCalendar *calendar = SGTimesCalendar();
         for (NSUInteger period = 0; period < kPeriods; period++) {
             int64_t since = SGSpanOfPastDays(kPeriodDays[period], now, calendar).from, ms = 0;
             for (SGPlay *play in plays) if (play.end >= since) ms += play.ms;
             [added addObject:@(ms)];
         }
+        SGRun run = SGRunOfDays(plays, now, calendar);
+        [added addObject:@(run.now)];
+        [added addObject:@(run.longest)];
         dispatch_async(dispatch_get_main_queue(), ^{
             adding = NO;
             last = added;
@@ -196,6 +200,13 @@ UIViewController *SGListeningStatsPage(void) {
     }
     [periods addObject:SGPageRow(@"Choose dates", ^UIViewController *{ return SGListeningPeriodPage(@"Choose dates", SGStatsPickedDates); })];
 
+    SGModRow *(^run)(NSString *, NSUInteger) = ^SGModRow *(NSString *name, NSUInteger which) {
+        return SGStatRow(name, ^NSString *{
+            NSArray<NSNumber *> *all = sums(^{ [weakPage readValues]; });
+            return all ? SGLDuration(all[which].doubleValue * 86400, NSCalendarUnitDay) : SGStatsLoading;
+        });
+    };
+
     SGModRow *record = SGSwitchRow(@"Record plays", nil, SGKeyListeningStats);
     // Spotify's list also has what is played while this is off.
     record.changed = ^(BOOL on) {
@@ -216,6 +227,8 @@ UIViewController *SGListeningStatsPage(void) {
     SGModRow *erase = SGWithSymbol(SGEraseRow(@"Erase listening history", nil, nil), @"trash");
     SGListeningPage *page = [[SGListeningPage alloc] initWithTitle:@"Listening stats" intro:nil sections:@[
         SGSection(nil, periods),
+        SGNotedSection(nil, @[run(@"Days in a row", kRunNow), run(@"Longest run of days", kRunLongest)],
+                       @"Days with at least one play. Today counts once you have played something, and until then the run goes on."),
         SGSection(nil, @[SGPageRow(@"Recently played", ^UIViewController *{ return SGListeningRecentPage(); })]),
         SGNotedSection(@"Listening history", @[
             record,

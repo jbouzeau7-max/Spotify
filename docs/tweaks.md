@@ -771,7 +771,7 @@ Shared:
                   sound files. It runs last, so no other effect changes it. Music Haptics
                   hears the music without it (SGAudioMusicAlone). Settings apply as they change, on a queue of
                   its own; the file effects read their files from Documents/Vitrine/Audio effects
-                  (AudioEffectsFiles.m). Presets and Headphones (AudioEffectsPresets.h lists their files): seven
+                  (AudioEffectsFiles.m). Presets and Headphones (AudioEffectsPresets.h lists their files): nine
                   built-in presets over a reset that keep the Graphic EQ, the user's own as a copy of every dsp key, the
                   settings from before the page's first pick saved as one of them, Before presets, and AutoEq's
                   corrections, its INDEX.md fetched from GitHub and cached a month in Caches/Vitrine/AutoEq, a

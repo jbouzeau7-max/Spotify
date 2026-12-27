@@ -2553,5 +2553,9 @@ const char *const SGLanguage_nl[] = {
     "No plays on this date in earlier years.", "Op deze datum is in eerdere jaren niets afgespeeld.",
     "To see earlier years, import Spotify's data export in Listening stats.", "Importeer de gegevensexport van Spotify bij Luisterstatistieken om eerdere jaren te zien.",
     "Share as a picture", "Deel als afbeelding",
+    "Louder", "Luider",
+    "6 dB more, peaks held back by the limiter", "6 dB meer, pieken opgevangen door de limiter",
+    "Loud and clear", "Luid en helder",
+    "Bass and voices forward, 5 dB more", "Meer bas en stem, 5 dB luider",
     0,
 };

@@ -13,6 +13,7 @@ Les versions de cette édition. Celles de Vitrine jusqu'à la 1.0.0-beta.30 sont
 * **player:** Skipped versions: live versions, remixes, sped up versions and other words of your choice are skipped as they start
 * **stats:** On this day: what you played on today's date in the years before
 * **stats:** Share as a picture: your listening time, artists and tracks of a period on one picture
+* **sound:** two presets for more volume, Louder and Loud and clear, in Audio effects: 5 to 6 dB more, with the peaks held under the limit
 * **settings:** Earlier settings keeps the last 12 states of the settings, and goes back to one in a tap
 * **settings:** podcasts, and privacy with Spotify's tips, have pages of their own
 

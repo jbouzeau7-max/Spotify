@@ -2553,5 +2553,9 @@ const char *const SGLanguage_ko[] = {
     "No plays on this date in earlier years.", "지난 해의 이 날짜에는 재생 기록이 없습니다.",
     "To see earlier years, import Spotify's data export in Listening stats.", "지난 해를 보려면 청취 통계에서 Spotify의 데이터 내보내기를 가져오세요.",
     "Share as a picture", "이미지로 공유",
+    "Louder", "더 크게",
+    "6 dB more, peaks held back by the limiter", "6 dB 더 크게, 피크는 리미터로 억제",
+    "Loud and clear", "크고 선명하게",
+    "Bass and voices forward, 5 dB more", "베이스와 보컬을 앞으로, 5 dB 더 크게",
     0,
 };

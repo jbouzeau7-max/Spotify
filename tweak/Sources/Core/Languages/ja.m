@@ -2553,5 +2553,9 @@ const char *const SGLanguage_ja[] = {
     "No plays on this date in earlier years.", "過去の年のこの日には再生がありません。",
     "To see earlier years, import Spotify's data export in Listening stats.", "過去の年を見るには、「再生統計」でSpotifyのデータエクスポートを読み込んでください。",
     "Share as a picture", "画像として共有",
+    "Louder", "音量アップ",
+    "6 dB more, peaks held back by the limiter", "6 dB上げ、ピークはリミッターで抑える",
+    "Loud and clear", "大きくクリアに",
+    "Bass and voices forward, 5 dB more", "低音とボーカルを前に、5 dBアップ",
     0,
 };

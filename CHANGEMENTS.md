@@ -16,6 +16,8 @@ Version 1.1.0-beta.1. Le journal court, celui que l'app affiche, est [CHANGELOG.
 - **Ce jour-là.** Ce que tu écoutais à la date d'aujourd'hui, les années d'avant. Dans Statistiques d'écoute.
 - **Partager en image.** Le temps d'écoute, les 5 premiers artistes et les 5 premiers titres d'une période sur une image. Elle est
   dessinée sur le téléphone et n'en sort que si tu la partages.
+- **Plus fort** et **Fort et clair.** Deux préréglages dans Effets audio, pour monter le son au-delà du volume de Spotify : 5 à 6 dB de
+  plus, avec un limiteur qui retient les pointes. Le second met aussi les basses et les voix en avant.
 - **Jours d'affilée.** Ta série de jours avec de la musique, et ta plus longue. Dans Statistiques d'écoute.
 - **Anciens réglages.** Les 12 derniers états de tes réglages, gardés avant un import, avant une remise à zéro et une fois par jour
   s'ils ont changé. On revient à l'un d'eux en un geste.

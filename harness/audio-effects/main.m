@@ -1171,6 +1171,36 @@ static Audio settled(Audio audio) {
     return (Audio){audio.left + skip, audio.right + skip, audio.frames - skip};
 }
 
+// The presets Louder and Loud and clear, with the values they have in AudioEffectsPresets.m, over a song at -14 LUFS, where
+// Spotify puts one as it evens out the volume.
+static void checkLouder(Audio song) {
+    printf("\nthe louder presets\n");
+    const double curve[15] = {1, 2, 2, 1, 0, -1, -1.5, -1, 0, 0.5, 1.5, 2, 1.5, 1.5, 1}, evens[7] = {0.1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.1};
+    Audio in = copyAudio(song);
+    in.frames = MIN(in.frames, (size_t)kRate * 20);
+    scaleAudio(in, (float)pow(10, (-14 - loudness(in)) / 20));
+    for (int clear = 0; clear < 2; clear++) {
+        SGDSPEngine *engine = SGDSPEngineCreate(kRate);
+        allOff(engine);
+        SGDSPEngineSetOutput(engine, clear ? 5 : 6, -0.5, 120);
+        if (clear) {
+            SGDSPEngineSetEqualizer(engine, true, kEqFrequencies, curve);
+            SGDSPEngineSetCompander(engine, true, 0.2, kCompanderFrequencies, evens);
+        }
+        SGDSPEngineRestart(engine);
+        Audio out = copyAudio(in);
+        run(engine, out, kPatternMixed);
+        float peak = 0;
+        bool under = finiteAndBounded(out, (float)pow(10, -0.5 / 20) * 1.000001f, &peak);
+        double more = loudness(settled(out)) - loudness(settled(in));
+        CHECK(under && more > 4 && more < 8, "%s: %+.1f LU over the song at -14 LUFS, its peak at %.2f dBFS", clear ? "Loud and clear" : "Louder", more, 20 * log10(peak));
+        writeSong(clear ? @"loud-and-clear.wav" : @"louder.wav", out);
+        freeAudio(out);
+        SGDSPEngineFree(engine);
+    }
+    freeAudio(in);
+}
+
 static void checkAmbient(void) {
     printf("\nambient sounds\n");
     static const char *names[SGDSPAmbientSoundCount] = {"rain", "waves", "wind", "white", "pink", "brown"};
@@ -1686,6 +1716,7 @@ int main(int argc, const char *argv[]) {
             checkCrossfeed();
             checkTube();
             checkCompander();
+            checkLouder(song);
             checkPairs(song);
             checkAmbient();
             checkCrossfades();

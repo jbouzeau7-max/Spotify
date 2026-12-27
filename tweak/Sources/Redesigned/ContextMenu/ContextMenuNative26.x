@@ -8,7 +8,6 @@
 #import "Redesigned/Kit/SGRKit.h"
 #import "Settings/SGPageStyle.h"
 #import "Shared/Player/SpeedPitch.h"
-#import "Shared/AlbumQueue/AlbumQueue.h"
 #import "Shared/ArtistBlock/ArtistBlock.h"
 #import "Shared/ListeningStats/ListeningStats.h"
 #import "Shared/LyricsTranslation/BatchTranslation.h"
@@ -1686,7 +1685,6 @@ static void putGroup(NSMutableArray<UIMenuElement *> *children, NSString *identi
     }
     UITableView *table = tableIn(self.sheet.viewIfLoaded, 0);
     if (!table || rowCount(table) == 0) return NO;
-    SGAlbumQueueInstall(self.sheet);
     SGBatchTranslationInstall(self.sheet);
     SGSongBlockInstall(self.sheet);
     SGStatsMenuInstall(self.sheet);

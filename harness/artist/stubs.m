@@ -15,7 +15,7 @@ BOOL SGRPlayerIsTransitioning(void) { return NO; }
 void SGRObservePlayerTransition(id owner, void (^began)(id owner), void (^ended)(id owner)) {}
 
 // Shared/AlbumQueue/AlbumQueueMenu.x: a tapped album header ⋯ records its album for the menu; no menu here.
-void SGAlbumQueueMarkSource(UIView *view) {}
+void SGBatchTranslationMarkSource(UIView *view) {}
 
 // The action-row fixture does not display About or a sheet.
 void SGRArtistDressAbout(UIView *cell) {}

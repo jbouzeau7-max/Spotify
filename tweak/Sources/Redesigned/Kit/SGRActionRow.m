@@ -12,7 +12,7 @@
 #import "SGRTokens.h"
 #import "SGRAccent.h"
 #import "SGRDownload.h"
-#import "Shared/AlbumQueue/AlbumQueue.h"
+#import "Shared/LyricsTranslation/BatchTranslation.h"
 
 // The capsule: the glyph is Spotify's own 48pt canvas with the triangle small in the middle of it, so the
 // lead is short and the gap to the word comes out of the canvas itself.
@@ -539,7 +539,7 @@ static BOOL indicatorOn(UIView *button, BOOL *found) {
     UIView *source = self.source;
     // Spotify's own button is off, so a tap on it would do nothing either.
     if ([source isKindOfClass:UIControl.class] && !((UIControl *)source).enabled) return;
-    if ([source.accessibilityIdentifier hasPrefix:@"Components.UI.ContextMenuButton"]) SGAlbumQueueMarkSource(source);
+    if ([source.accessibilityIdentifier hasPrefix:@"Components.UI.ContextMenuButton"]) SGBatchTranslationMarkSource(source);
     SGRActivate(source);
     // The word is watched where Spotify writes it, but a button that rebuilds its content on the state it
     // just took writes the new word into a label the watch has never seen. So a tap, and only a tap, asks
@@ -608,7 +608,7 @@ void SGRPinnedMoreNoteTap(UIView *button) {
     sg_morePage = button.superview;
     sg_moreButton = (SGRMirrorButton *)button;
     sg_moreTappedAt = CACurrentMediaTime();
-    SGAlbumQueueMarkSource(button.superview);
+    SGBatchTranslationMarkSource(button.superview);
 }
 
 // Over the page's list and its header both, and put back on top whenever Spotify adds to the page.

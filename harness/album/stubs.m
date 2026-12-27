@@ -29,7 +29,7 @@ void SGRegisterCustomFont(NSSet<NSString *> *taken) {}
 BOOL SGMotionAppleMusicOn(void) { return YES; }
 
 // Shared/AlbumQueue/AlbumQueueMenu.x: a tapped album header ⋯ records its album for the menu; no menu here.
-void SGAlbumQueueMarkSource(UIView *view) {}
+void SGBatchTranslationMarkSource(UIView *view) {}
 #import "Redesigned/Album/Album.h"
 #import "Settings/SGPageStyle.h"
 #import "Settings/SGPage.h"

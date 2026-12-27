@@ -69,6 +69,8 @@ SGOneStats *SGStatsOfOne(NSArray<SGPlay *> *plays, SGStatKind kind, NSString *ur
 
 // Every play by the day it ended, the newest day first. The log is in the order plays came into it, an import's after those recorded.
 NSArray<SGPlayDay *> *SGPlaysByDay(NSArray<SGPlay *> *plays, NSCalendar *calendar);
+// The plays of today's date in the years before this one, the last year first. February 29 is in leap years alone.
+NSArray<SGPlayDay *> *SGPlaysOnThisDay(NSArray<SGPlay *> *plays, int64_t now, NSCalendar *calendar);
 // The address of each song that has one in the log, by SGSongKey: the basic export's plays have none of their own.
 NSDictionary<NSString *, NSString *> *SGSongAddresses(NSArray<SGPlay *> *plays);
 NSString *SGSongKey(SGPlay *play);   // its title and artist, whatever the case

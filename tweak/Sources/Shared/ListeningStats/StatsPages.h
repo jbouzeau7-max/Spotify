@@ -39,3 +39,5 @@ UIViewController *SGListeningPeriodPage(NSString *title, NSInteger days);
 UIViewController *SGListeningOnePage(SGStatKind kind, NSString *uri, NSString *name, NSString *artist);
 // Every play in the log, the newest first (SGRecentPage.m).
 UIViewController *SGListeningRecentPage(void);
+// The same with the plays of today's date in the years before (SGRecentPage.m too).
+UIViewController *SGListeningThisDayPage(void);

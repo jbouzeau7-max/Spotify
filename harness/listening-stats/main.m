@@ -408,6 +408,34 @@ static void checkRecent(void) {
     CHECK(counted == 20000 && sorted + found < 500, "20,000 plays by day: %.1f ms, and their addresses %.1f ms", sorted, found);
 }
 
+// The plays of this date in the years before: SGPlaysOnThisDay.
+static void checkThisDay(void) {
+    NSCalendar *prague = [NSCalendar calendarWithIdentifier:NSCalendarIdentifierGregorian];
+    prague.timeZone = [NSTimeZone timeZoneWithName:@"Europe/Prague"];
+    int64_t now = at(prague, 2026, 12, 27, 9, 0);
+    SGPlay *(^heard)(int64_t, NSString *) = ^SGPlay *(int64_t end, NSString *title) { return listed(end, title, @"A", @""); };
+    NSArray<SGPlay *> *plays = @[
+        heard(at(prague, 2026, 12, 27, 8, 0), @"This year"), heard(at(prague, 2025, 12, 27, 0, 0), @"Midnight"), heard(at(prague, 2025, 12, 27, 23, 59), @"Evening"),
+        heard(at(prague, 2025, 12, 28, 0, 0), @"The day after"), heard(at(prague, 2025, 12, 26, 23, 59), @"The day before"),
+        heard(at(prague, 2019, 12, 27, 12, 0), @"Long ago"), heard(at(prague, 2027, 12, 27, 12, 0), @"A clock put back"), heard(0, @"No time")];
+    NSMutableArray<NSString *> *read = [NSMutableArray array];
+    for (SGPlayDay *day in SGPlaysOnThisDay(plays, now, prague)) [read addObject:[NSString stringWithFormat:@"%lld: %@", day.start, [[day.plays valueForKey:@"title"] componentsJoinedByString:@", "]]];
+    NSArray<NSString *> *expected = @[[NSString stringWithFormat:@"%lld: Evening, Midnight", at(prague, 2025, 12, 27, 0, 0)],
+                                      [NSString stringWithFormat:@"%lld: Long ago", at(prague, 2019, 12, 27, 0, 0)]];
+    CHECK([read isEqualToArray:expected], "this day in earlier years has its plays from midnight to midnight, the last year first, and none of this year's: %s", [read componentsJoinedByString:@"; "].UTF8String);
+    CHECK(!SGPlaysOnThisDay(@[], now, prague).count && !SGPlaysOnThisDay(@[plays[0], plays[6]], now, prague).count, "a log with nothing older has no such day");
+    NSArray<SGPlay *> *february = @[heard(at(prague, 2024, 2, 29, 10, 0), @"Leap"), heard(at(prague, 2027, 3, 1, 10, 0), @"March"), heard(at(prague, 2025, 2, 28, 10, 0), @"February")];
+    NSArray<SGPlayDay *> *leap = SGPlaysOnThisDay(february, at(prague, 2028, 2, 29, 9, 0), prague);
+    CHECK(leap.count == 1 && [leap[0].plays[0].title isEqualToString:@"Leap"], "February 29 is in leap years alone, and is not March 1");
+
+    NSMutableArray<SGPlay *> *many = [NSMutableArray arrayWithCapacity:200000];
+    for (int64_t i = 0; i < 200000; i++) [many addObject:heard(now - (i * 7919 % 200000) * 1577, @"S")];
+    NSDate *start = [NSDate date];
+    NSUInteger years = SGPlaysOnThisDay(many, now, prague).count;
+    double took = since(start);
+    CHECK(years == 9 && took < 500, "200,000 plays over ten years: this day in %lu of them, %.1f ms", (unsigned long)years, took);
+}
+
 int main(int argc, const char *argv[]) {
     @autoreleasepool {
         // Whole, since zip runs in a folder of its own.
@@ -745,6 +773,7 @@ int main(int argc, const char *argv[]) {
 
         checkOthers();
         checkRecent();
+        checkThisDay();
 
         printf(failures ? "\n%d FAILED\n" : "\nall passed\n", failures);
         return failures ? 1 : 0;

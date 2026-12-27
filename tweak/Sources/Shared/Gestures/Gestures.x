@@ -9,6 +9,7 @@
 #import "Headers/SPTNowPlayingPlaybackController.h"
 #import "Shared/HeadGestures/HeadGestures.h"
 #import "Shared/Player/PlayerState.h"
+#import "Shared/Player/SGBookmarks.h"
 
 static __weak SPTNowPlayingPlaybackControllerImplementation *sg_player;
 static void (^sg_observer)(SGGestureAction action);
@@ -59,6 +60,7 @@ static void performOnPlayer(SGGestureAction action, id<SPTPlayer> player, SPTPla
             }
             break;
         case SGGestureLike:   // perform's, before either player
+        case SGGestureBookmark:
             break;
     }
 }
@@ -67,6 +69,10 @@ void SGGesturePerform(SGGestureAction action, BOOL tell) {
     // Needs no player, and is answered only when something was liked: an episode or an ad gets nothing.
     if (action == SGGestureLike) {
         if (SGLikePlayingTrack() && tell && sg_observer) sg_observer(action);
+        return;
+    }
+    if (action == SGGestureBookmark) {
+        if (SGSaveBookmark() && tell && sg_observer) sg_observer(action);
         return;
     }
     SPTNowPlayingPlaybackControllerImplementation *player = sg_player;
@@ -105,6 +111,7 @@ void SGGesturePerform(SGGestureAction action, BOOL tell) {
             [player toggleRepeatMode];
             break;
         case SGGestureLike:
+        case SGGestureBookmark:
             break;
     }
 }

@@ -130,6 +130,80 @@ void SGUnblockSong(NSString *uri) {
     if (isrc) removeFrom(SGKeySongBlockList, SGSongISRC, isrc);
 }
 
+#pragma mark - versions
+
+// Letters and digits alone, in small letters without accents, with a space at each end and between words: "sped-up" and
+// "Sped Up" are one, and a word is found whole.
+static NSString *plain(NSString *text) {
+    NSString *folded = [text stringByFoldingWithOptions:NSCaseInsensitiveSearch | NSDiacriticInsensitiveSearch | NSWidthInsensitiveSearch locale:nil];
+    NSArray<NSString *> *words = [[folded componentsSeparatedByCharactersInSet:NSCharacterSet.alphanumericCharacterSet.invertedSet]
+        filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"length > 0"]];
+    return words.count ? [NSString stringWithFormat:@" %@ ", [words componentsJoinedByString:@" "]] : @"";
+}
+
+NSArray<NSString *> *SGBlockedVersions(void) {
+    NSArray *list = SGArray(SGKeyVersionBlockList) ?: @[];
+    // Only words, from a settings file made by hand too.
+    return [list objectsAtIndexes:[list indexesOfObjectsPassingTest:^BOOL(id word, NSUInteger i, BOOL *stop) {
+        return [word isKindOfClass:NSString.class] && plain(word).length;
+    }]];
+}
+
+void SGBlockVersion(NSString *word) {
+    NSString *trimmed = [word stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    if (!plain(trimmed).length) return;
+    for (NSString *other in SGBlockedVersions()) if ([plain(other) isEqualToString:plain(trimmed)]) return;
+    [NSUserDefaults.standardUserDefaults setObject:[SGBlockedVersions() arrayByAddingObject:trimmed] forKey:SGKeyVersionBlockList];
+}
+
+void SGUnblockVersion(NSString *word) {
+    NSMutableArray<NSString *> *list = [SGBlockedVersions() mutableCopy];
+    [list removeObject:word];
+    [NSUserDefaults.standardUserDefaults setObject:list forKey:SGKeyVersionBlockList];
+}
+
+static BOOL credits(NSString *bracket) {
+    for (NSString *credit in @[@" feat ", @" ft ", @" featuring ", @" with "]) if ([plain(bracket) hasPrefix:credit]) return YES;
+    return NO;
+}
+
+NSString *SGVersionInTitle(NSString *title) {
+    if (!title.length) return @"";
+    NSMutableArray<NSString *> *parts = [NSMutableArray array];
+    // The brackets first, so that a dash in one ends no name: "Song (Acoustic - Live)".
+    static NSRegularExpression *brackets;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ brackets = [NSRegularExpression regularExpressionWithPattern:@"[(\\[（【]([^)\\]）】]*)[)\\]）】]" options:0 error:nil]; });
+    NSMutableString *rest = [title mutableCopy];
+    for (NSTextCheckingResult *found in [brackets matchesInString:title options:0 range:NSMakeRange(0, title.length)].reverseObjectEnumerator) {
+        // A title that is all in brackets, or begins with them ("(Everything I Do) I Do It for You"), is named so.
+        if (!plain([title substringToIndex:found.range.location]).length) continue;
+        NSString *inside = [title substringWithRange:[found rangeAtIndex:1]];
+        [rest replaceCharactersInRange:found.range withString:@" "];
+        if (!credits(inside)) [parts insertObject:inside atIndex:0];
+    }
+    NSRange dash = [rest rangeOfString:@" [-–—] " options:NSRegularExpressionSearch];
+    if (dash.location != NSNotFound && plain([rest substringToIndex:dash.location]).length) [parts insertObject:[rest substringFromIndex:NSMaxRange(dash)] atIndex:0];
+    return [parts componentsJoinedByString:@" / "];
+}
+
+NSString *SGBlockedVersionIn(NSString *title) {
+    NSArray<NSString *> *words = SGBlockedVersions();
+    if (!words.count) return nil;
+    NSString *version = plain(SGVersionInTitle(title));
+    if (!version.length) return nil;
+    for (NSString *word in words) {
+        NSString *wanted = plain(word);
+        // Chinese and Japanese write no spaces between words, so there a part of one counts.
+        BOOL spaceless = [wanted rangeOfString:@"[\\u3040-\\u30FF\\u3400-\\u9FFF]" options:NSRegularExpressionSearch].location != NSNotFound;
+        if (spaceless) wanted = [wanted stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
+        if ([version containsString:wanted]) return word;
+    }
+    return nil;
+}
+
+#pragma mark - a track's artists
+
 static NSString *uriString(id value) {
     if ([value isKindOfClass:NSURL.class]) return ((NSURL *)value).absoluteString;
     return [value isKindOfClass:NSString.class] ? value : nil;

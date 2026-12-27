@@ -3,7 +3,7 @@
     ./build.sh
 
 runs four checks on the Mac. `check.m`, with `Shared/ArtistBlock/ArtistBlock.m` as the tweak compiles it: the list of
-blocked songs, and the skip limit, driven one call per track as `ArtistSkip.x` drives it, with a repeating list of
+blocked songs, the versions to skip and what a title says of its version, and the skip limit, driven one call per track as `ArtistSkip.x` drives it, with a repeating list of
 nothing but blocked tracks. `sheet.swift`, with `SheetSong.swift`: the song a menu is for, read off stand-ins of
 Spotify's menu rows in the shape 9.1.78, 9.1.90 and 9.2.10 give them, and nil for an album's menu, for rows that
 disagree and for another shape. `footer.m`, with `Core/SGMenuFooter.m` for Mac Catalyst: the mod's rows stacked at the

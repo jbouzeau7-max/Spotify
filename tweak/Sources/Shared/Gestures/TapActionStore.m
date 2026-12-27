@@ -13,7 +13,7 @@ static NSString *const kKey = @"spotifyglass.taps", *const kPlace = @"place";
 static NSString *const kKinds[] = {@"double", @"hold"};
 
 static BOOL known(NSInteger action) {
-    return (action > SGGestureNothing && action <= SGGestureLike) || (action >= SGTapSearch && action <= SGTapLyrics);
+    return (action > SGGestureNothing && action <= SGGestureBookmark) || (action >= SGTapSearch && action <= SGTapLyrics);
 }
 
 // The list can come from a settings file, so what has the wrong type or names no action is left out here, once for each
@@ -78,7 +78,7 @@ NSArray<NSNumber *> *SGTapActionChoices(BOOL dj, BOOL lyrics) {
     NSMutableArray<NSNumber *> *choices = [@[@(SGGestureNothing), @(SGTapSearch), @(SGTapQueue)] mutableCopy];
     if (dj) [choices addObject:@(SGTapDJ)];
     if (lyrics) [choices addObject:@(SGTapLyrics)];
-    [choices addObjectsFromArray:@[@(SGGesturePlayPause), @(SGGestureNextTrack), @(SGGesturePreviousTrack), @(SGGestureLike),
+    [choices addObjectsFromArray:@[@(SGGesturePlayPause), @(SGGestureNextTrack), @(SGGesturePreviousTrack), @(SGGestureLike), @(SGGestureBookmark),
                                    @(SGGestureShuffle), @(SGGestureRepeat), @(SGGestureSeekBack), @(SGGestureSeekForward)]];
     return choices;
 }

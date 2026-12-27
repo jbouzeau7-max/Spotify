@@ -1,10 +1,11 @@
 // The page of one period: its time and plays beside those of the period before, when in the day and the week they were, and
-// the top tracks, artists or albums, one list at a time, with the places they had before.
+// the top tracks, artists or albums, one list at a time, with the places they had before. All of it goes out as one picture.
 #import "Core/SGCore.h"
 #import "ListeningStats.h"
 #import "SGBarsChart.h"
 #import "SGPlacesChart.h"
 #import "SGPlayLog.h"
+#import "SGStatsPicture.h"
 #import "StatsPages.h"
 
 static const int64_t kDay = 86400;
@@ -191,6 +192,46 @@ static UITableViewCell *fittedPicker(UITableViewCell *cell) {
     [self replaceSettingsSections:self.sections keeping:_pickers ? 1 : 0];
 }
 
+#pragma mark - the picture
+
+// From the tap until the share sheet: the row takes no second tap.
+static BOOL sg_drawing;
+
+// The days the period takes in, "Nov 28 – Dec 27, 2026", from the first play on when it is all time.
+static NSString *datesOf(SGPeriodSums *sums) {
+    int64_t from = sums.span.from > 0 ? sums.span.from : sums.times.starts.firstObject.longLongValue, to = MIN(sums.span.to - 1, sums.at);
+    if (from <= 0) return nil;
+    NSCalendar *calendar = SGTimesCalendar();
+    NSDate *first = [NSDate dateWithTimeIntervalSince1970:from], *last = [NSDate dateWithTimeIntervalSince1970:to];
+    if ([calendar isDate:first inSameDayAsDate:last]) return SGStatsDate(to, @"dMMMy");
+    BOOL year = [calendar component:NSCalendarUnitYear fromDate:first] == [calendar component:NSCalendarUnitYear fromDate:last];
+    return [NSString stringWithFormat:@"%@ – %@", SGStatsDate(from, year ? @"dMMM" : @"dMMMy"), SGStatsDate(to, @"dMMMy")];
+}
+
+- (void)share {
+    SGPeriodSums *sums = _sums;
+    if (sg_drawing || !sums.stats.plays) return;
+    sg_drawing = YES;
+    [self readValues];
+    UIImage *picture = SGStatsPicture(_days == SGStatsPickedDates ? SGL(@"Listening stats") : self.title, datesOf(sums), sums.stats, sums.byTime);
+    __weak SGPeriodPage *weakSelf = self;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSURL *url = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:@"Vitrine.png"]];
+        BOOL written = [UIImagePNGRepresentation(picture) writeToURL:url atomically:YES];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            sg_drawing = NO;
+            [weakSelf readValues];
+            if (!written) {
+                SGShowNotice(nil, SGL(@"Not Exported"), SGL(@"The file could not be written. Free some space on this device and try again."));
+                return;
+            }
+            SGShareFile(url, ^(UIActivityType activity, BOOL completed, NSArray *items, NSError *error) {
+                if (completed || !activity) [NSFileManager.defaultManager removeItemAtURL:url error:nil];
+            });
+        });
+    });
+}
+
 #pragma mark - the sections
 
 // "5h 49m" on the right, and "4h 10m in the 7 days before" under the title. At the accessibility sizes, where both are under
@@ -223,11 +264,16 @@ static UITableViewCell *fittedPicker(UITableViewCell *cell) {
     }
     SGStats *stats = _sums.stats;
     SGTimes *times = _sums.times;
-    [sections addObject:SGSection(nil, @[
+    NSMutableArray<SGModRow *> *totals = [@[
         [self totalRow:@"Listening time" value:!stats ? SGStatsLoading : stats.ms || !stats.plays ? SGStatsDuration(stats.ms) : SGStatsNoTime before:SGStatsDuration(times.msBefore)],
         [self totalRow:@"Plays" value:stats ? SGStatsNumber(stats.plays) : SGStatsLoading before:SGStatsPlays(times.playsBefore)],
-    ])];
+    ] mutableCopy];
+    [sections addObject:SGSection(nil, totals)];
     if (!stats.plays) return sections;
+    __weak SGPeriodPage *weakSelf = self;
+    SGModRow *share = SGStatActionRow(@"Share as a picture", nil, ^NSString *{ return sg_drawing ? SGStatsLoading : nil; }, ^{ [weakSelf share]; });
+    [totals addObject:SGWithSymbol(share, @"square.and.arrow.up")];
+    ((SGModSection *)sections.lastObject).rows = totals;
     if (stats.ms) [sections addObject:self.whenSection];
     [sections addObject:self.pickSection];
     SGModSection *places = self.placesSection;

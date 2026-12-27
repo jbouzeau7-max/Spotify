@@ -25,3 +25,5 @@ BOOL SGPlayContext(NSString *context);
 // Plays one song by its spotify: address, as a context of that song alone: with Repeat on it plays over and over, and otherwise
 // what follows it is Spotify's to choose. NO as SGPlayPlace.
 BOOL SGPlaySong(NSString *song);
+// The same, from `seconds` on.
+BOOL SGPlaySongFrom(NSString *song, double seconds);

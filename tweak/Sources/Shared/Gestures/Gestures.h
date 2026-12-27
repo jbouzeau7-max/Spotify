@@ -16,7 +16,8 @@ typedef NS_ENUM(NSInteger, SGGestureAction) {
     SGGesturePreviousTrack,
     SGGestureShuffle,
     SGGestureRepeat,
-    SGGestureLike,   // into Liked Songs, never out
+    SGGestureLike,       // into Liked Songs, never out
+    SGGestureBookmark,   // a saved moment (Shared/Player/SGBookmarks.h)
 };
 
 NSArray<NSString *> *SGGestureActionNames(void);

@@ -9,8 +9,9 @@
 //     SGOtherPlays.m         what other devices played, worked out from Spotify's list of recent plays; run there too
 //     OtherDevices.m         that list asked for
 //     SGPlacesChart.m        the chart of those places, SGBarsChart.m the bars, SGChart.m what both share
+//     SGStatsPicture.m       a period as one picture, to share
 //     ListeningStatsPage.m   the page, and the export picked and imported
-//     SGPeriodPage.m         a period's page, SGOnePage.m a song's, artist's or album's, SGRecentPage.m every play, StatsPages.m what they share
+//     SGPeriodPage.m         a period's page, SGOnePage.m a song's, artist's or album's, SGRecentPage.m every play and those of this day in earlier years, StatsPages.m what they share
 //     StatsMenu.x            that last page from Spotify's own ⋯ menus
 //
 // Nothing leaves the phone: the log is a file in Application Support, out of the settings backup, and so is what is kept

@@ -4,12 +4,17 @@
 // Song block: single songs, blocked from their menu (SongBlockMenu.x) and skipped the same way, whether or not
 // blocked artists are. A song is kept by its URI, which is known at once and offline, and by its ISRC, which
 // Spotify's metadata gives: the same recording on another album has another URI and the same ISRC.
+//
+// Skipped versions: a song whose title says it is one of the versions on the list ("Live", "Remix"), skipped the same way.
+// Only what comes after a dash or in brackets counts, as in "Song - Live at Wembley" and "Song (Remix)", so a song that has
+// the word in its own name plays.
 #import <UIKit/UIKit.h>
 
 #define SGKeyArtistBlock @"spotifyglass.artistBlock"
 #define SGKeyArtistBlockFeatured @"spotifyglass.artistBlock.featured"   // off: the main artist only
 #define SGKeyArtistBlockList @"spotifyglass.artistBlock.list"
 #define SGKeySongBlockList @"spotifyglass.artistBlock.songs"
+#define SGKeyVersionBlockList @"spotifyglass.artistBlock.versions"
 
 extern NSString *const SGArtistURI;    // NSString, spotify:artist:…
 extern NSString *const SGArtistName;   // NSString
@@ -33,6 +38,17 @@ BOOL SGSongBlocked(NSString *uri);
 void SGAskSongBlocked(NSString *uri, void (^answer)(BOOL blocked));
 // Asks for the ISRC of one blocked song that has none yet, the next one each time.
 void SGFillSongISRCs(void);
+
+// The words of the versions to skip, in the order they were added.
+NSArray<NSString *> *SGBlockedVersions(void);
+void SGBlockVersion(NSString *word);
+void SGUnblockVersion(NSString *word);
+// The word of the list that `title` names as its version, or nil.
+NSString *SGBlockedVersionIn(NSString *title);
+// What `title` says of its version: "Live at Wembley" of "Song - Live at Wembley", and "" with none. A credit in brackets
+// ("feat. …", "with …") is no version.
+NSString *SGVersionInTitle(NSString *title);
+
 // ArtistSkip.x: the song playing now as a blocked song is kept, nil when it is none (an episode, a local file, an ad).
 NSDictionary *SGPlayingSong(void);
 void SGSkipIfPlaying(NSString *uri);
